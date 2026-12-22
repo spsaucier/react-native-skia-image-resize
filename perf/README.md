@@ -13,7 +13,7 @@ node bench.mjs                 # writes results/node.json
 HERMES=/path/to/hermes node hermes.mjs   # writes results/hermes.json
 ```
 
-`bench.mjs` prints a summary, saved here as `results/node.txt`. The Hermes shell is `hermes-cli-linux.tar.gz` from the [Hermes v0.13.0 release](https://github.com/facebook/hermes/releases/tag/v0.13.0). Run on an otherwise idle machine, one script at a time.
+`bench.mjs` prints a summary, saved here as `results/node.txt`. The Hermes shell is `hermes-cli-linux.tar.gz` from the [Hermes v0.13.0 release](https://github.com/facebook/hermes/releases/tag/v0.13.0); that binary reports itself as Hermes release version 0.12.0. Run on an otherwise idle machine, one script at a time.
 
 | File | What it is |
 | --- | --- |

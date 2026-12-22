@@ -42,7 +42,7 @@ Node compiles hot JavaScript to machine code. React Native normally runs Hermes,
 | 3.1 MP | 2.9 s |
 | 0.8 MP | 0.71 s |
 
-This is the Hermes v0.13.0 release build. It is older than the engine in current React Native.
+This is the Hermes 0.12.0 release build. It is older than the engine in current React Native.
 
 ## Dropped frames
 

@@ -96,7 +96,7 @@ Resizing a 4032×3024 JPEG to 1920×1440, medians on a Linux x64 machine:
 | Off-thread, as `resizeFile` does | **0.17 ms** | 268 ms |
 | Same C++ code on the JS thread | 253 ms | 253 ms |
 | jpeg-js on the JS thread, in Node | 1017 ms | 1017 ms |
-| jpeg-js on the JS thread, in Hermes v0.13.0 | 10.5 s | 10.5 s |
+| jpeg-js on the JS thread, in Hermes 0.12.0 | 10.5 s | 10.5 s |
 
 These are not phone timings: nothing was measured on an iOS or Android device. The C++ core was called through a Node addon, not JSI. Resizes run one at a time, so a batch takes as long as its images added together, while peak memory stays at about one image's worth.
 
