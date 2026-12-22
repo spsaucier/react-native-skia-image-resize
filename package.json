@@ -1,6 +1,6 @@
 {
   "name": "react-native-skia-image-resize",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Off-thread JPEG, PNG and WebP resizing for React Native, using Skia",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",

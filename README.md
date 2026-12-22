@@ -119,16 +119,35 @@ Resizing a 4032×3024 JPEG to 1920×1440, medians on a Linux x64 machine:
 
 | Approach | JS thread blocked | Total time |
 | --- | ---: | ---: |
-| Off-thread, as `resizeFile` does | **0.17 ms** | 268 ms |
-| Same C++ code on the JS thread | 253 ms | 253 ms |
+| Off-thread, as `resizeFile` does | **0.16 ms** | 142 ms |
+| Same C++ code on the JS thread | 142 ms | 142 ms |
 | jpeg-js on the JS thread, in Node | 1017 ms | 1017 ms |
 | jpeg-js on the JS thread, in Hermes 0.12.0 | 10.5 s | 10.5 s |
 
-The native rows were measured before large JPEGs were decoded at a reduced size, and have not been measured again.
+The native rows were measured again on this version, which decodes large JPEGs at a reduced size. On the same machine, version 0.1.0 took 247 ms off-thread and 255 ms on the JS thread, so the resize is about 1.7 times faster. Added peak memory for the off-thread resize fell from 86 to 27 MiB. The jpeg-js rows are from the earlier measurement.
+
+### File size target
+
+An app that needs the output file inside a size range, for example a JPEG between 100 and 200 KiB, can call `resizeFile` once per quality from JavaScript. Each call then reads, decodes and scales the photo again. With `minBytes` and `maxBytes`, the search runs inside one native call: the photo is decoded and scaled once, the small image is encoded again in memory at each quality, and only the chosen file is written.
+
+Fitting a 4032×3024 photo in 1080×1080 and 100 to 200 KiB, on a Linux x64 machine. The portrait input is the same photo with EXIF orientation 6:
+
+| Input | Search | Median | p95 | Added peak memory |
+| --- | --- | ---: | ---: | ---: |
+| Landscape 4032×3024 | In JavaScript, version 0.1.0 | 678 ms | 819 ms | 72.9 MiB |
+| Landscape 4032×3024 | In JavaScript, this version | 289 ms | 331 ms | 15.2 MiB |
+| Landscape 4032×3024 | One native call with `minBytes` and `maxBytes` | **116 ms** | 137 ms | 14.6 MiB |
+| Portrait 3024×4032 | In JavaScript, version 0.1.0 | 1216 ms | 1287 ms | 165.8 MiB |
+| Portrait 3024×4032 | In JavaScript, this version | 317 ms | 332 ms | 18.0 MiB |
+| Portrait 3024×4032 | One native call with `minBytes` and `maxBytes` | **124 ms** | 135 ms | 14.7 MiB |
+
+Compared with the search in JavaScript in version 0.1.0, one native call with the size target is about 5.8 times faster for the landscape photo and about 9.8 times faster for the portrait photo. Added peak memory drops from 73 to 15 MiB for landscape and from 166 to 15 MiB for portrait. Part of the gain applies to any resize: decoding JPEGs at a reduced size, and scaling before the EXIF rotation, make the search in JavaScript faster too. Each search tried 4 qualities and chose quality 95. The output was 158 to 161 KiB.
+
+The inputs are generated photo-like JPEGs.
 
 These are not phone timings: nothing was measured on an iOS or Android device. The C++ core was called through a Node addon, not JSI. Resizes run one at a time, so a batch takes as long as its images added together, while peak memory stays at about one image's worth.
 
-See [docs/performance.md](./docs/performance.md) for dropped frames, memory, batches, the method, and how to measure on a device.
+See [docs/performance.md](https://github.com/spsaucier/react-native-skia-image-resize/blob/main/docs/performance.md) for dropped frames, memory, batches, the method, and how to measure on a device.
 
 ## Tests
 
