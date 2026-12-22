@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Records the app cache directory with a public Context API. Native
+         libraries are not loaded yet, so this provider does not call JNI. -->
+    <provider
+      android:name="com.skiaimageresize.SkiaImageResizeInitProvider"
+      android:authorities="${applicationId}.skiaimageresize.init"
+      android:exported="false"
+      android:initOrder="100" />
+  </application>
+</manifest>

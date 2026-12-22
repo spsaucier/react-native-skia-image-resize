@@ -1,0 +1,59 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [".nvmrc", ".yarnrc.yml"],
+  "globalEnv": ["NODE_ENV"],
+  "tasks": {
+    "build:android": {
+      "env": ["ANDROID_HOME"],
+      "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/react-native.config.js",
+        "$TURBO_ROOT$/nitro.json",
+        "$TURBO_ROOT$/android",
+        "!$TURBO_ROOT$/android/.gradle",
+        "!$TURBO_ROOT$/android/build",
+        "$TURBO_ROOT$/cpp",
+        "$TURBO_ROOT$/src/**",
+        "package.json",
+        "react-native.config.js",
+        "app.json",
+        "index.js",
+        "babel.config.js",
+        "metro.config.js",
+        "src/**",
+        "android",
+        "!android/.gradle",
+        "!android/build",
+        "!android/app/build"
+      ],
+      "outputs": []
+    },
+    "build:ios": {
+      "env": [
+        "RCT_REMOVE_LEGACY_ARCH",
+        "RCT_USE_RN_DEP",
+        "RCT_USE_PREBUILT_RNCORE"
+      ],
+      "inputs": [
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/*.podspec",
+        "$TURBO_ROOT$/Package.swift",
+        "$TURBO_ROOT$/nitro.json",
+        "$TURBO_ROOT$/ios",
+        "$TURBO_ROOT$/cpp",
+        "$TURBO_ROOT$/src/**",
+        "package.json",
+        "react-native.config.js",
+        "app.json",
+        "index.js",
+        "babel.config.js",
+        "metro.config.js",
+        "src/**",
+        "ios",
+        "!ios/build",
+        "!ios/Pods"
+      ],
+      "outputs": []
+    }
+  }
+}
