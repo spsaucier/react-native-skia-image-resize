@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <utility>
@@ -68,9 +69,16 @@ double num(napi_env env, napi_value value) {
   return out;
 }
 
-double numProp(napi_env env, napi_value object, const char *name) {
+// nullopt when the property is undefined.
+std::optional<double> numProp(napi_env env, napi_value object,
+                              const char *name) {
   napi_value value;
   NAPI(napi_get_named_property(env, object, name, &value));
+  napi_valuetype type;
+  NAPI(napi_typeof(env, value, &type));
+  if (type == napi_undefined) {
+    return std::nullopt;
+  }
   return num(env, value);
 }
 
@@ -93,7 +101,7 @@ struct Request {
   skiaresize::ResizeOptions options;
 };
 
-// (path, { maxWidth, maxHeight, quality }, cacheDirectory)
+// (path, options, cacheDirectory), with the options of the package.
 Request readRequest(napi_env env, napi_callback_info info) {
   size_t count = 3;
   napi_value args[3];
@@ -101,11 +109,17 @@ Request readRequest(napi_env env, napi_callback_info info) {
   Request request;
   request.path = str(env, args[0]);
   request.cacheDirectory = str(env, args[2]);
+  skiaresize::RawOptions raw;
+  raw.maxWidth = numProp(env, args[1], "maxWidth");
+  raw.maxHeight = numProp(env, args[1], "maxHeight");
+  raw.format = numProp(env, args[1], "format");
+  raw.quality = numProp(env, args[1], "quality");
+  raw.minBytes = numProp(env, args[1], "minBytes");
+  raw.maxBytes = numProp(env, args[1], "maxBytes");
+  raw.minQuality = numProp(env, args[1], "minQuality");
+  raw.maxQuality = numProp(env, args[1], "maxQuality");
   skiaresize::Failure failure;
-  if (!skiaresize::validateOptions(
-          numProp(env, args[1], "maxWidth"), numProp(env, args[1], "maxHeight"),
-          false, 0, true, numProp(env, args[1], "quality"), request.options,
-          failure)) {
+  if (!skiaresize::validateOptions(raw, request.options, failure)) {
     std::fprintf(stderr, "%s\n", failure.message.c_str());
     std::abort();
   }
@@ -124,22 +138,33 @@ skiaresize::Outcome run(const Request &request) {
 }
 
 napi_value resultObject(napi_env env, const skiaresize::ResizeResult &result) {
-  napi_value original, output, value;
+  napi_value original, output, work, value;
   NAPI(napi_create_object(env, &original));
   set(env, original, "width", static_cast<double>(result.originalWidth));
   set(env, original, "height", static_cast<double>(result.originalHeight));
   set(env, original, "format", static_cast<double>(result.originalFormat));
   set(env, original, "orientation", static_cast<double>(result.orientation));
-  set(env, original, "fileSize", static_cast<double>(result.fileSize));
+  set(env, original, "fileSize", static_cast<double>(result.originalFileSize));
   NAPI(napi_create_object(env, &output));
   set(env, output, "width", static_cast<double>(result.outputWidth));
   set(env, output, "height", static_cast<double>(result.outputHeight));
   set(env, output, "format", static_cast<double>(result.outputFormat));
+  set(env, output, "fileSize", static_cast<double>(result.outputFileSize));
+  if (result.outputQuality.has_value()) {
+    set(env, output, "quality", static_cast<double>(*result.outputQuality));
+  }
+  // For measuring only: the package does not return this.
+  NAPI(napi_create_object(env, &work));
+  set(env, work, "decodes", static_cast<double>(result.decodes));
+  set(env, work, "encodes", static_cast<double>(result.encodes));
+  set(env, work, "decodedWidth", static_cast<double>(result.decodedWidth));
+  set(env, work, "decodedHeight", static_cast<double>(result.decodedHeight));
   NAPI(napi_create_object(env, &value));
   set(env, value, "status", result.status);
   set(env, value, "path", result.path);
   NAPI(napi_set_named_property(env, value, "original", original));
   NAPI(napi_set_named_property(env, value, "output", output));
+  NAPI(napi_set_named_property(env, value, "work", work));
   return value;
 }
 
@@ -217,9 +242,17 @@ napi_value stages(napi_env env, napi_callback_info info) {
   start = Clock::now();
   SkCodec::Result status = SkCodec::kSuccess;
   auto codec = SkJpegDecoder::Decode(copy, &status);
-  auto decodedInfo = codec->getInfo()
-                         .makeColorType(kN32_SkColorType)
-                         .makeAlphaType(kOpaque_SkAlphaType);
+  auto stored = codec->dimensions();
+  auto [width, height] =
+      skiaresize::fitSize(stored.width(), stored.height(),
+                          request.options.maxWidth, request.options.maxHeight);
+  auto target =
+      SkISize::Make(static_cast<int>(width), static_cast<int>(height));
+  auto decodedInfo =
+      codec->getInfo()
+          .makeColorType(kN32_SkColorType)
+          .makeAlphaType(kOpaque_SkAlphaType)
+          .makeDimensions(skiaresize::reducedDecodeSize(*codec, target));
   SkBitmap decoded;
   decoded.allocPixels(decodedInfo);
   if (codec->getPixels(decoded.pixmap()) != SkCodec::kSuccess) {
@@ -228,12 +261,8 @@ napi_value stages(napi_env env, napi_callback_info info) {
   set(env, out, "decode", msSince(start));
 
   start = Clock::now();
-  auto [width, height] = skiaresize::fitSize(
-      decoded.width(), decoded.height(), request.options.maxWidth,
-      request.options.maxHeight);
   SkBitmap scaled;
-  scaled.allocPixels(decodedInfo.makeWH(static_cast<int>(width),
-                                        static_cast<int>(height)));
+  scaled.allocPixels(decodedInfo.makeDimensions(target));
   if (!decoded.pixmap().scalePixels(
           scaled.pixmap(),
           SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kLinear))) {

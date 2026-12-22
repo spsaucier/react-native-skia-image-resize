@@ -36,6 +36,7 @@
 #include "include/core/SkImageInfo.h"
 #include "include/core/SkPixmap.h"
 #include "include/core/SkSamplingOptions.h"
+#include "include/core/SkSize.h"
 #include "include/encode/SkJpegEncoder.h"
 #include "include/encode/SkPngEncoder.h"
 #include "include/encode/SkWebpEncoder.h"
@@ -67,10 +68,31 @@ bool integerIn(double number, double min, double max, int64_t &out) {
   return true;
 }
 
-Outcome fail(const char *code, std::string message) {
+bool qualityIn(double number, int &out) {
+  int64_t value = 0;
+  if (!integerIn(number, 1, 100, value)) {
+    return false;
+  }
+  out = static_cast<int>(value);
+  return true;
+}
+
+Failure invalidSizeTarget() {
+  return {"INVALID_OPTIONS",
+          "resizeFile: maxBytes must be an integer >= 1, for a JPEG or WebP "
+          "copy and without quality; minBytes (an integer from 0 to maxBytes), "
+          "minQuality and maxQuality (integers from 1 to 100, 20 and 100 by "
+          "default, minQuality <= maxQuality) need maxBytes"};
+}
+
+Outcome fail(Failure failure) {
   Outcome outcome;
-  outcome.failure = Failure{code, std::move(message)};
+  outcome.failure = std::move(failure);
   return outcome;
+}
+
+Outcome fail(const char *code, std::string message) {
+  return fail(Failure{code, std::move(message)});
 }
 
 sk_sp<SkData> readFile(const std::string &path) {
@@ -206,6 +228,48 @@ std::optional<std::string> writeUniqueFile(const std::string &directory,
   return std::nullopt;
 }
 
+// A finished copy: the exact bytes that go to disk, EXIF included.
+struct Copy {
+  int quality = 0;
+  std::vector<uint8_t> file;
+};
+
+// Binary search over the quality for a copy in the target's size range.
+// encodeCopy(quality) returns nullopt when encoding fails, which ends the
+// search with nullopt. When no copy tried is in the range, the result is the
+// one of the highest quality not above maxBytes, or else the one at minQuality.
+template <typename EncodeCopy>
+std::optional<Copy> searchQuality(const SizeTarget &target,
+                                  EncodeCopy encodeCopy) {
+  std::optional<Copy> best;
+  int low = target.minQuality;
+  int high = target.maxQuality;
+  while (low <= high) {
+    int quality = low + (high - low) / 2;
+    std::optional<Copy> copy = encodeCopy(quality);
+    if (!copy.has_value()) {
+      return std::nullopt;
+    }
+    auto size = static_cast<int64_t>(copy->file.size());
+    if (size > target.maxBytes) {
+      high = quality - 1;
+      // low never moved, so every quality tried was too large and best is
+      // still empty. Keep this one: no smaller copy is allowed.
+      if (quality == target.minQuality) {
+        best = std::move(copy);
+      }
+      continue;
+    }
+    // low only goes up, so this quality is above that of any earlier best.
+    best = std::move(copy);
+    if (target.minBytes > 0 && size >= target.minBytes) {
+      break;
+    }
+    low = quality + 1;
+  }
+  return best;
+}
+
 Outcome resize(const std::string &callerPath, const std::string &path,
                const ResizeOptions &request, const std::string &cacheDirectory,
                const char *&stage) {
@@ -221,13 +285,20 @@ Outcome resize(const std::string &callerPath, const std::string &path,
   const auto *bytes = static_cast<const uint8_t *>(data->data());
 
   Outcome outcome;
-  outcome.result.fileSize = static_cast<int64_t>(data->size());
+  outcome.result.originalFileSize = static_cast<int64_t>(data->size());
 
   stage = "UNSUPPORTED_FORMAT";
   auto format = ExifContainer::sniff(bytes, data->size());
   if (!format.has_value()) {
     return fail("UNSUPPORTED_FORMAT",
                 "resizeFile: not a JPEG, PNG or WebP file");
+  }
+  auto outputFormat = request.format.value_or(*format);
+  // validateOptions rejects format: PNG. This is a PNG input that keeps its
+  // format.
+  if (request.sizeTarget.has_value() &&
+      outputFormat == SkEncodedImageFormat::kPNG) {
+    return fail(invalidSizeTarget());
   }
   stage = "DECODE_FAILED";
   auto codec = makeCodec(*format, data);
@@ -248,7 +319,6 @@ Outcome resize(const std::string &callerPath, const std::string &path,
   }
   auto [outputWidth, outputHeight] =
       fitSize(width, height, request.maxWidth, request.maxHeight);
-  auto outputFormat = request.format.value_or(*format);
 
   outcome.result.originalWidth = width;
   outcome.result.originalHeight = height;
@@ -258,9 +328,12 @@ Outcome resize(const std::string &callerPath, const std::string &path,
   outcome.result.outputHeight = outputHeight;
   outcome.result.outputFormat = outputFormat;
   bool resized = outputWidth != width || outputHeight != height;
-  if (!resized && outputFormat == *format) {
+  bool small = !request.sizeTarget.has_value() ||
+               outcome.result.originalFileSize <= request.sizeTarget->maxBytes;
+  if (!resized && outputFormat == *format && small) {
     outcome.result.status = "unchanged";
     outcome.result.path = callerPath;
+    outcome.result.outputFileSize = outcome.result.originalFileSize;
     return outcome;
   }
   outcome.result.status = resized ? "resized" : "converted";
@@ -270,62 +343,97 @@ Outcome resize(const std::string &callerPath, const std::string &path,
           .makeColorType(kN32_SkColorType)
           .makeAlphaType(codec->getInfo().isOpaque() ? kOpaque_SkAlphaType
                                                     : kPremul_SkAlphaType);
-  SkBitmap decoded;
-  if (!decoded.tryAllocPixels(decodedInfo)) {
-    return fail("DECODE_FAILED", "resizeFile: not enough memory to decode");
+  // Decode and scale in stored orientation and orient last, so that the
+  // rotation needs a second bitmap of the copy's size, not the original's.
+  auto uprightSize = SkISize::Make(static_cast<int>(outputWidth),
+                                   static_cast<int>(outputHeight));
+  auto targetSize = SkEncodedOriginSwapsWidthHeight(origin)
+                        ? SkISize::Make(uprightSize.height(), uprightSize.width())
+                        : uprightSize;
+  SkBitmap bitmap;
+  auto decodeAt = [&](SkISize size) -> std::optional<Failure> {
+    bitmap.reset();
+    if (!bitmap.tryAllocPixels(decodedInfo.makeDimensions(size))) {
+      return Failure{"DECODE_FAILED",
+                     "resizeFile: not enough memory to decode"};
+    }
+    outcome.result.decodes++;
+    if (codec->getPixels(bitmap.pixmap()) != SkCodec::kSuccess) {
+      return Failure{"DECODE_FAILED", "resizeFile: could not decode the image"};
+    }
+    outcome.result.decodedWidth = size.width();
+    outcome.result.decodedHeight = size.height();
+    return std::nullopt;
+  };
+  auto decodeSize = reducedDecodeSize(*codec, targetSize);
+  auto decodeFailure = decodeAt(decodeSize);
+  if (decodeFailure.has_value() && decodeSize != stored) {
+    decodeFailure = decodeAt(stored);
   }
-  if (codec->getPixels(decoded.pixmap()) != SkCodec::kSuccess) {
-    return fail("DECODE_FAILED", "resizeFile: could not decode the image");
+  if (decodeFailure.has_value()) {
+    return fail(std::move(*decodeFailure));
   }
   codec.reset();
-  SkBitmap upright = decoded;
-  if (origin != kTopLeft_SkEncodedOrigin) {
-    auto uprightInfo = SkEncodedOriginSwapsWidthHeight(origin)
-                           ? SkPixmapUtils::SwapWidthHeight(decodedInfo)
-                           : decodedInfo;
-    upright = SkBitmap();
-    if (!upright.tryAllocPixels(uprightInfo) ||
-        !SkPixmapUtils::Orient(upright.pixmap(), decoded.pixmap(), origin)) {
-      return fail("DECODE_FAILED", "resizeFile: could not orient the image");
-    }
-    decoded.reset();
-  }
+
   stage = "ENCODE_FAILED";
-  SkBitmap scaled = upright;
-  if (resized) {
-    scaled = SkBitmap();
-    if (!scaled.tryAllocPixels(upright.info().makeWH(
-            static_cast<int>(outputWidth), static_cast<int>(outputHeight))) ||
-        !upright.pixmap().scalePixels(
+  if (bitmap.dimensions() != targetSize) {
+    SkBitmap scaled;
+    if (!scaled.tryAllocPixels(bitmap.info().makeDimensions(targetSize)) ||
+        !bitmap.pixmap().scalePixels(
             scaled.pixmap(),
             SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kLinear))) {
       return fail("ENCODE_FAILED", "resizeFile: could not scale the image");
     }
+    bitmap = std::move(scaled);
+  }
+  if (origin != kTopLeft_SkEncodedOrigin) {
+    SkBitmap upright;
+    if (!upright.tryAllocPixels(bitmap.info().makeDimensions(uprightSize)) ||
+        !SkPixmapUtils::Orient(upright.pixmap(), bitmap.pixmap(), origin)) {
+      return fail("DECODE_FAILED", "resizeFile: could not orient the image");
+    }
+    bitmap = std::move(upright);
   }
 
-  auto encoded = encode(scaled.pixmap(), outputFormat, request.quality);
-  if (encoded == nullptr) {
-    return fail("ENCODE_FAILED", "resizeFile: could not encode the image");
-  }
-  auto tiff = Exif::rewriteForCopy(exif, static_cast<uint32_t>(outputWidth),
-                                   static_cast<uint32_t>(outputHeight));
-  auto file = ExifContainer::embedExif(
-      outputFormat, static_cast<const uint8_t *>(encoded->data()),
-      encoded->size(), tiff, static_cast<uint32_t>(outputWidth),
-      static_cast<uint32_t>(outputHeight));
-  if (!file.has_value()) {
-    return fail("ENCODE_FAILED",
-                "resizeFile: could not add the EXIF metadata to the copy");
+  auto copyWidth = static_cast<uint32_t>(uprightSize.width());
+  auto copyHeight = static_cast<uint32_t>(uprightSize.height());
+  auto tiff = Exif::rewriteForCopy(exif, copyWidth, copyHeight);
+  std::string encodeError;
+  auto encodeCopy = [&](int quality) -> std::optional<Copy> {
+    outcome.result.encodes++;
+    auto encoded = encode(bitmap.pixmap(), outputFormat, quality);
+    if (encoded == nullptr) {
+      encodeError = "resizeFile: could not encode the image";
+      return std::nullopt;
+    }
+    auto file = ExifContainer::embedExif(
+        outputFormat, static_cast<const uint8_t *>(encoded->data()),
+        encoded->size(), tiff, copyWidth, copyHeight);
+    if (!file.has_value()) {
+      encodeError = "resizeFile: could not add the EXIF metadata to the copy";
+      return std::nullopt;
+    }
+    return Copy{quality, std::move(*file)};
+  };
+  auto copy = request.sizeTarget.has_value()
+                  ? searchQuality(*request.sizeTarget, encodeCopy)
+                  : encodeCopy(request.quality);
+  if (!copy.has_value()) {
+    return fail("ENCODE_FAILED", encodeError);
   }
 
   stage = "WRITE_FAILED";
   std::string error;
-  auto written =
-      writeUniqueFile(cacheDirectory, extension(outputFormat), *file, error);
+  auto written = writeUniqueFile(cacheDirectory, extension(outputFormat),
+                                 copy->file, error);
   if (!written.has_value()) {
     return fail("WRITE_FAILED", "resizeFile: " + error);
   }
   outcome.result.path = std::move(*written);
+  outcome.result.outputFileSize = static_cast<int64_t>(copy->file.size());
+  if (outputFormat != SkEncodedImageFormat::kPNG) {
+    outcome.result.outputQuality = copy->quality;
+  }
   return outcome;
 }
 
@@ -384,38 +492,86 @@ std::pair<int64_t, int64_t> fitSize(int64_t width, int64_t height,
   return {std::max<int64_t>(1, width * maxHeight / height), maxHeight};
 }
 
-bool validateOptions(double maxWidth, double maxHeight, bool hasFormat,
-                     double format, bool hasQuality, double quality,
-                     ResizeOptions &out, Failure &failure) {
-  failure = {"INVALID_OPTIONS",
-             "resizeFile: options must be an object with integer maxWidth "
-             "and maxHeight >= 1, an optional format (ImageFormat.JPEG, PNG "
-             "or WEBP) and an optional integer quality from 1 to 100"};
+SkISize reducedDecodeSize(const SkCodec &codec, SkISize target) {
+  auto full = codec.dimensions();
+  if (codec.getEncodedFormat() != SkEncodedImageFormat::kJPEG) {
+    return full;
+  }
+  // The JPEG decoder scales by eighths. For any other scale it picks the
+  // nearest eighth, which can be too small, so ask for each from the smallest.
+  for (int eighths = 1; eighths < 8; eighths++) {
+    auto size = codec.getScaledDimensions(static_cast<float>(eighths) / 8.0f);
+    if (size.width() >= target.width() && size.height() >= target.height()) {
+      return size;
+    }
+  }
+  return full;
+}
+
+Failure invalidOptions() {
+  return {"INVALID_OPTIONS",
+          "resizeFile: options must be an object with integer maxWidth "
+          "and maxHeight >= 1, an optional format (ImageFormat.JPEG, PNG "
+          "or WEBP) and an optional integer quality from 1 to 100"};
+}
+
+bool validateOptions(const RawOptions &raw, ResizeOptions &out,
+                     Failure &failure) {
   constexpr double kMaxInteger = 9007199254740991.0;
-  if (!integerIn(maxWidth, 1, kMaxInteger, out.maxWidth) ||
-      !integerIn(maxHeight, 1, kMaxInteger, out.maxHeight)) {
+  ResizeOptions options;
+  failure = invalidOptions();
+  if (!raw.maxWidth.has_value() || !raw.maxHeight.has_value() ||
+      !integerIn(*raw.maxWidth, 1, kMaxInteger, options.maxWidth) ||
+      !integerIn(*raw.maxHeight, 1, kMaxInteger, options.maxHeight)) {
     return false;
   }
-  if (hasFormat) {
+  if (raw.format.has_value()) {
     int64_t value = 0;
-    if (!integerIn(format, 0, 255, value)) {
+    if (!integerIn(*raw.format, 0, 255, value)) {
       return false;
     }
-    auto encoded = static_cast<SkEncodedImageFormat>(value);
-    if (encoded != SkEncodedImageFormat::kJPEG &&
-        encoded != SkEncodedImageFormat::kPNG &&
-        encoded != SkEncodedImageFormat::kWEBP) {
+    auto format = static_cast<SkEncodedImageFormat>(value);
+    if (format != SkEncodedImageFormat::kJPEG &&
+        format != SkEncodedImageFormat::kPNG &&
+        format != SkEncodedImageFormat::kWEBP) {
       return false;
     }
-    out.format = encoded;
+    options.format = format;
   }
-  if (hasQuality) {
-    int64_t value = 0;
-    if (!integerIn(quality, 1, 100, value)) {
+  if (raw.quality.has_value() && !qualityIn(*raw.quality, options.quality)) {
+    return false;
+  }
+
+  failure = invalidSizeTarget();
+  if (raw.maxBytes.has_value()) {
+    SizeTarget target;
+    if (raw.quality.has_value() ||
+        options.format == SkEncodedImageFormat::kPNG ||
+        !integerIn(*raw.maxBytes, 1, kMaxInteger, target.maxBytes)) {
       return false;
     }
-    out.quality = static_cast<int>(value);
+    if (raw.minBytes.has_value() &&
+        !integerIn(*raw.minBytes, 0, *raw.maxBytes, target.minBytes)) {
+      return false;
+    }
+    if (raw.minQuality.has_value() &&
+        !qualityIn(*raw.minQuality, target.minQuality)) {
+      return false;
+    }
+    if (raw.maxQuality.has_value() &&
+        !qualityIn(*raw.maxQuality, target.maxQuality)) {
+      return false;
+    }
+    if (target.minQuality > target.maxQuality) {
+      return false;
+    }
+    options.sizeTarget = target;
+  } else if (raw.minBytes.has_value() || raw.minQuality.has_value() ||
+             raw.maxQuality.has_value()) {
+    return false;
   }
+  failure = {};
+  out = options;
   return true;
 }
 

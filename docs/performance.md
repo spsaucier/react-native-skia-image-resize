@@ -4,6 +4,8 @@
 
 All timings here come from a Linux x64 machine. **Nothing was measured on an iOS or Android device or simulator.** Use the numbers to compare approaches, not to predict times on a phone. [Measuring on a device](#measuring-on-a-device) explains how to get those.
 
+The native figures were measured at a commit that decoded every image at full size. JPEGs are now [decoded at a reduced size](#reduced-size-jpeg-decoding) when the copy is small enough, and these figures have not been measured again.
+
 ## What was compared
 
 | Approach | Where the work runs |
@@ -86,9 +88,34 @@ Median cost of each native step, in milliseconds:
 | 3.1 MP | 0.13 | 24 | 20 | 14 |
 | 0.8 MP | 0.05 | 6.1 | 5.0 | 3.7 |
 
-The steps were timed by repeating the core's Skia calls one by one, without EXIF handling or the final write. Decoding is the largest cost and depends on the input size, so a smaller `maxWidth` or `maxHeight` does not reduce it. Every step here runs on the worker with `resizeFile`.
+The steps were timed by repeating the core's Skia calls one by one, without EXIF handling or the final write. At full size, decoding is the largest cost. Every step here runs on the worker with `resizeFile`.
 
 An image that already fits, in the same format, returns early without decoding its pixels.
+
+### Reduced-size JPEG decoding
+
+A JPEG decoder can produce an image at 1/8 to 7/8 of its size by using only part of each block's DCT coefficients. `resizeFile` picks the smallest eighth that is not below the copy's size, then scales down from there to the exact size. A 4032×3024 photo that becomes 1080×810 decodes at 3/8, 1512×1134: 6.9 MB of pixels instead of 48.8 MB. A copy above 7/8 of the input's size needs a full decode. So do PNG and WebP inputs.
+
+### Rotated photos
+
+Pixels are scaled in the orientation they are stored in, and the EXIF orientation is applied to the scaled image. The rotation then needs a second bitmap the size of the copy, not of the photo.
+
+## Fitting a file size
+
+An app that needs a file below some size can call `resizeFile` with one `quality` after another. Each call then reads, decodes and scales the photo again, and writes a file. With `maxBytes`, the search runs inside one call: only encoding is repeated, in memory, and one file is written. The default range, quality 20 to 100, takes at most 7 encodes. With `minBytes`, the search stops as soon as a size is in the range, which often takes fewer. See [Fitting a file size](../README.md#fitting-a-file-size) for the options.
+
+[`perf/bench-size-target.mjs`](../perf/bench-size-target.mjs) compares the two on this Linux x64 host for a generated 4032×3024 photo (~3.0 MB), both upright (EXIF orientation 1) and rotated (EXIF orientation 6, 3024×4032 upright), targeting 1080×1080 and 100 to 200 KiB (quality 20–100, 5 rounds × 6 iterations after 2 warm-ups, raw data in [`perf/results/size-target.json`](../perf/results/size-target.json)):
+
+| Input | Mode | Median | p95 | Added peak RSS | Decodes | Encodes | Output | Quality | PSNR |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Landscape 4032×3024 | JS search, baseline (`2255dcd`) | 678.1 ms | 819.4 ms | 72.9 MiB | 4 | 4 | 158,369 B | 95 | 40.6 dB |
+| Landscape 4032×3024 | JS search, new core | 289.3 ms | 331.0 ms | 15.2 MiB | 4 | 4 | 161,189 B | 95 | 40.2 dB |
+| Landscape 4032×3024 | Native `minBytes`/`maxBytes` | 116.1 ms | 136.8 ms | 14.6 MiB | 1 | 4 | 161,189 B | 95 | 40.2 dB |
+| Portrait 3024×4032 (rot 6) | JS search, baseline (`2255dcd`) | 1215.5 ms | 1286.6 ms | 165.8 MiB | 4 | 4 | 158,263 B | 95 | 40.6 dB |
+| Portrait 3024×4032 (rot 6) | JS search, new core | 317.4 ms | 332.1 ms | 18.0 MiB | 4 | 4 | 161,296 B | 95 | 40.2 dB |
+| Portrait 3024×4032 (rot 6) | Native `minBytes`/`maxBytes` | 124.2 ms | 135.1 ms | 14.7 MiB | 1 | 4 | 161,296 B | 95 | 40.2 dB |
+
+On landscape (orientation 1), reduced-size JPEG decoding cuts the JS search from 678 ms to 289 ms (and added peak memory from 72.9 to 15.2 MiB), and moving the quality search into native cuts it further to 116 ms (5.8× faster than baseline). On portrait (orientation 6), scaling before rotating also eliminates the full-size orientation copy, bringing the total from 1216 ms and 165.8 MiB down to 124 ms and 14.7 MiB (9.8× faster, 11.3× less added peak memory), with a 0.4 dB PSNR difference (40.2 vs 40.6 dB against an area-averaged quality-100 reference).
 
 ## Several images at once
 

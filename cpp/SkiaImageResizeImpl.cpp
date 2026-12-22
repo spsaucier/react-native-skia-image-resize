@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -18,14 +19,8 @@ namespace {
 
 using skiaresize::Failure;
 using skiaresize::Outcome;
+using skiaresize::RawOptions;
 using skiaresize::ResizeOptions;
-
-Failure invalidOptions() {
-  return {"INVALID_OPTIONS",
-          "resizeFile: options must be an object with integer maxWidth "
-          "and maxHeight >= 1, an optional format (ImageFormat.JPEG, PNG "
-          "or WEBP) and an optional integer quality from 1 to 100"};
-}
 
 // Holds the promise callbacks until the worker finishes. The runtime's
 // LongLivedObjectCollection owns it, and drops it when the runtime is torn
@@ -73,13 +68,18 @@ private:
                          static_cast<int>(result.originalFormat));
     original.setProperty(rt, "orientation", result.orientation);
     original.setProperty(rt, "fileSize",
-                         static_cast<double>(result.fileSize));
+                         static_cast<double>(result.originalFileSize));
 
     jsi::Object output(rt);
     output.setProperty(rt, "width", static_cast<double>(result.outputWidth));
     output.setProperty(rt, "height",
                        static_cast<double>(result.outputHeight));
     output.setProperty(rt, "format", static_cast<int>(result.outputFormat));
+    output.setProperty(rt, "fileSize",
+                       static_cast<double>(result.outputFileSize));
+    if (result.outputQuality.has_value()) {
+      output.setProperty(rt, "quality", *result.outputQuality);
+    }
 
     jsi::Object value(rt);
     value.setProperty(rt, "status",
@@ -97,15 +97,14 @@ private:
 
 // Reads one option. undefined means omitted. Anything that is not a number
 // is reported as NaN so validation rejects it.
-void readOptionalNumber(jsi::Runtime &rt, const jsi::Object &options,
-                        const char *name, bool &present, double &value) {
+std::optional<double> readOptionalNumber(jsi::Runtime &rt,
+                                         const jsi::Object &options,
+                                         const char *name) {
   auto property = options.getProperty(rt, name);
   if (property.isUndefined()) {
-    present = false;
-    return;
+    return std::nullopt;
   }
-  present = true;
-  value = property.isNumber() ? property.asNumber() : NAN;
+  return property.isNumber() ? property.asNumber() : NAN;
 }
 
 } // namespace
@@ -129,28 +128,19 @@ jsi::Value SkiaImageResizeImpl::resizeFile(jsi::Runtime &rt, jsi::String path,
                  "resizeFile: path must be an absolute path or a file:// URI"};
     } else {
       resolvedPath = std::move(*resolved);
-      bool hasWidth = false;
-      bool hasHeight = false;
-      bool hasFormat = false;
-      bool hasQuality = false;
-      double maxWidth = 0;
-      double maxHeight = 0;
-      double format = 0;
-      double quality = 0;
-      readOptionalNumber(rt, options, "maxWidth", hasWidth, maxWidth);
-      readOptionalNumber(rt, options, "maxHeight", hasHeight, maxHeight);
-      readOptionalNumber(rt, options, "format", hasFormat, format);
-      readOptionalNumber(rt, options, "quality", hasQuality, quality);
-      if (!hasWidth || !hasHeight) {
-        failure = invalidOptions();
-      } else {
-        parsed = skiaresize::validateOptions(maxWidth, maxHeight, hasFormat,
-                                             format, hasQuality, quality,
-                                             request, failure);
-      }
+      RawOptions raw;
+      raw.maxWidth = readOptionalNumber(rt, options, "maxWidth");
+      raw.maxHeight = readOptionalNumber(rt, options, "maxHeight");
+      raw.format = readOptionalNumber(rt, options, "format");
+      raw.quality = readOptionalNumber(rt, options, "quality");
+      raw.minBytes = readOptionalNumber(rt, options, "minBytes");
+      raw.maxBytes = readOptionalNumber(rt, options, "maxBytes");
+      raw.minQuality = readOptionalNumber(rt, options, "minQuality");
+      raw.maxQuality = readOptionalNumber(rt, options, "maxQuality");
+      parsed = skiaresize::validateOptions(raw, request, failure);
     }
   } catch (const jsi::JSIException &) {
-    failure = invalidOptions();
+    failure = skiaresize::invalidOptions();
     parsed = false;
   }
 
