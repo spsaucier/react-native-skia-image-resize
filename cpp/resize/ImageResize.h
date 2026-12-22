@@ -9,13 +9,10 @@
 
 namespace skiaresize {
 
-// Same numeric values as SkEncodedImageFormat and react-native-skia's
-// ImageFormat: JPEG = 3, PNG = 4, WEBP = 6.
-enum class ImageFormat {
-  JPEG = static_cast<int>(SkEncodedImageFormat::kJPEG),
-  PNG = static_cast<int>(SkEncodedImageFormat::kPNG),
-  WEBP = static_cast<int>(SkEncodedImageFormat::kWEBP),
-};
+// The JavaScript ImageFormat enum repeats these numbers.
+static_assert(static_cast<int>(SkEncodedImageFormat::kJPEG) == 3);
+static_assert(static_cast<int>(SkEncodedImageFormat::kPNG) == 4);
+static_assert(static_cast<int>(SkEncodedImageFormat::kWEBP) == 6);
 
 struct ResizeOptions {
   int64_t maxWidth = 0;
@@ -52,7 +49,7 @@ struct Outcome {
 std::optional<std::string> resolvePath(const std::string &path);
 
 // Fit an upright width x height inside maxWidth x maxHeight. Never upscales.
-// Integer arithmetic, matching the reference implementation.
+// Integer arithmetic: the free side is rounded down, and is at least 1.
 std::pair<int64_t, int64_t> fitSize(int64_t width, int64_t height,
                                    int64_t maxWidth, int64_t maxHeight);
 
@@ -68,7 +65,5 @@ bool validateOptions(double maxWidth, double maxHeight, bool hasFormat,
 Outcome resizeFile(const std::string &callerPath, const std::string &resolvedPath,
                    const ResizeOptions &options,
                    const std::string &cacheDirectory);
-
-const char *formatName(SkEncodedImageFormat format);
 
 } // namespace skiaresize

@@ -12,6 +12,8 @@
 #include <cstdint>
 #include <exception>
 #include <filesystem>
+#include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -427,19 +429,6 @@ Outcome resizeFile(const std::string &callerPath,
     return fail(stage, std::string("resizeFile: ") + error.what());
   } catch (...) {
     return fail(stage, "resizeFile: failed");
-  }
-}
-
-const char *formatName(SkEncodedImageFormat format) {
-  switch (format) {
-  case SkEncodedImageFormat::kJPEG:
-    return "jpeg";
-  case SkEncodedImageFormat::kPNG:
-    return "png";
-  case SkEncodedImageFormat::kWEBP:
-    return "webp";
-  default:
-    return "unknown";
   }
 }
 

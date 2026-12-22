@@ -27,8 +27,11 @@ Failure invalidOptions() {
           "or WEBP) and an optional integer quality from 1 to 100"};
 }
 
-// Holds the promise callbacks until the worker finishes. settle() and
-// reject() run on the JS thread only.
+// Holds the promise callbacks until the worker finishes. The runtime's
+// LongLivedObjectCollection owns it, and drops it when the runtime is torn
+// down. Everything else keeps a weak_ptr: jsi values must be used and destroyed
+// on the JS thread, while their runtime is alive. settle() and reject() run on
+// the JS thread only, called through a shared_ptr that outlives the call.
 class PendingResize : public LongLivedObject {
 public:
   PendingResize(jsi::Runtime &runtime, jsi::Function resolve,
@@ -36,17 +39,17 @@ public:
       : LongLivedObject(runtime), resolve_(std::move(resolve)),
         reject_(std::move(reject)) {}
 
-  void settle(Outcome outcome) {
-    jsi::Runtime &rt = runtime_;
+  void settle(jsi::Runtime &rt, const Outcome &outcome) {
     if (outcome.failure.has_value()) {
       reject(rt, *outcome.failure);
       return;
     }
-    resolve_(rt, resultObject(rt, outcome));
     allowRelease();
+    resolve_.call(rt, resultObject(rt, outcome));
   }
 
   void reject(jsi::Runtime &rt, const Failure &failure) {
+    allowRelease();
     auto error =
         rt.global()
             .getPropertyAsFunction(rt, "Error")
@@ -55,8 +58,7 @@ public:
             .asObject(rt);
     error.setProperty(rt, "code",
                       jsi::String::createFromUtf8(rt, failure.code));
-    reject_(rt, std::move(error));
-    allowRelease();
+    reject_.call(rt, std::move(error));
   }
 
 private:
@@ -95,16 +97,15 @@ private:
 
 // Reads one option. undefined means omitted. Anything that is not a number
 // is reported as NaN so validation rejects it.
-bool readOptionalNumber(jsi::Runtime &rt, jsi::Object &options, const char *name,
-                        bool &present, double &value) {
+void readOptionalNumber(jsi::Runtime &rt, const jsi::Object &options,
+                        const char *name, bool &present, double &value) {
   auto property = options.getProperty(rt, name);
   if (property.isUndefined()) {
     present = false;
-    return true;
+    return;
   }
   present = true;
   value = property.isNumber() ? property.asNumber() : NAN;
-  return true;
 }
 
 } // namespace
@@ -174,13 +175,22 @@ jsi::Value SkiaImageResizeImpl::resizeFile(jsi::Runtime &rt, jsi::String path,
           return jsi::Value::undefined();
         }
 
-        skiaresize::Worker::instance().post([pending, invoker, callerPath,
+        std::weak_ptr<PendingResize> weakPending = pending;
+        skiaresize::Worker::instance().post([weakPending, invoker, callerPath,
                                              resolvedPath, request]() {
-          auto cache = skiaresize::ensurePlatformCacheDirectory();
-          auto outcome = skiaresize::resizeFile(callerPath, resolvedPath,
-                                                request, cache);
-          invoker->invokeAsync([pending, outcome = std::move(outcome)]() {
-            pending->settle(std::move(outcome));
+          // The runtime went away while the job was queued: nobody is left to
+          // use the copy.
+          if (weakPending.expired()) {
+            return;
+          }
+          auto outcome =
+              skiaresize::resizeFile(callerPath, resolvedPath, request,
+                                     skiaresize::cacheDirectory());
+          invoker->invokeAsync([weakPending, outcome = std::move(outcome)](
+                                   jsi::Runtime &rt) {
+            if (auto pending = weakPending.lock()) {
+              pending->settle(rt, outcome);
+            }
           });
         });
         return jsi::Value::undefined();

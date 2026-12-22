@@ -43,7 +43,14 @@
   "keywords": [
     "react-native",
     "ios",
-    "android"
+    "android",
+    "skia",
+    "image",
+    "resize",
+    "jpeg",
+    "png",
+    "webp",
+    "exif"
   ],
   "repository": {
     "type": "git",

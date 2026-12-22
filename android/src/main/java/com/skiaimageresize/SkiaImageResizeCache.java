@@ -16,13 +16,13 @@ public final class SkiaImageResizeCache {
     }
   }
 
-  /** Pushes the remembered directory into the C++ module. */
-  public static synchronized void installIntoNative() {
-    String path = directory;
-    if (path == null) {
-      return;
+  /** Pushes the remembered directory into the C++ module. False if there is none. */
+  static synchronized boolean installIntoNative() {
+    if (directory == null) {
+      return false;
     }
-    nativeSetCacheDirectory(path);
+    nativeSetCacheDirectory(directory);
+    return true;
   }
 
   private static native void nativeSetCacheDirectory(String path);

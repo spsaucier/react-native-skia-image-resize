@@ -283,9 +283,6 @@ int main() {
   auto spaced = (dir / "a b.jpg").string();
   writeAll(spaced, before);
   std::string uri = "file://" + (dir / "a%20b.jpg").string();
-  // temp path is absolute, so file:// + path is a valid URI only if path starts
-  // with /. resolvePath expects file:///...
-  uri = "file://" + spaced; // file:///tmp/...
   auto fromUri = run(uri, 40, 40, cache);
   CHECK(!fromUri.failure.has_value());
   CHECK(fromUri.result.status == "resized");
@@ -354,6 +351,37 @@ int main() {
     CHECK(x && y);
     CHECK(x && Exif::read32(x->value.data(), plainExif->bigEndian) ==
                    static_cast<uint32_t>(plain.result.outputWidth));
+  }
+
+  // Thousands of entries that share one large value must not multiply it.
+  {
+    std::vector<uint8_t> tiff = {'I', 'I', 42, 0, 8, 0, 0, 0};
+    const uint32_t entries = 2000;
+    const uint32_t valueSize = 40000;
+    const uint32_t valueAt = 8 + 2 + entries * 12 + 4;
+    auto put = [&](uint32_t v, int n) {
+      for (int i = 0; i < n; i++) {
+        tiff.push_back(static_cast<uint8_t>(v >> (8 * i)));
+      }
+    };
+    put(entries, 2);
+    for (uint32_t i = 0; i < entries; i++) {
+      put(0x1000 + i, 2);
+      put(7, 2);
+      put(valueSize, 4);
+      put(valueAt, 4);
+    }
+    put(0, 4);
+    tiff.resize(valueAt + valueSize);
+    auto bomb = Exif::parse(tiff.data(), tiff.size());
+    CHECK(bomb.has_value());
+    size_t total = 0;
+    if (bomb) {
+      for (const auto &entry : bomb->ifd0.entries) {
+        total += entry.value.size();
+      }
+    }
+    CHECK(total >= valueSize && total <= 4 * tiff.size());
   }
 
   // Errors

@@ -32,14 +32,10 @@ std::string cacheDirectory() {
   return slot();
 }
 
-std::string ensurePlatformCacheDirectory() {
-  return cacheDirectory();
-}
-
 } // namespace skiaresize
 
 #if defined(__ANDROID__)
-// Called from SkiaImageResizePackage after React Native has loaded native
+// Called by SkiaImageResizeCacheModule after React Native has loaded native
 // libraries. The path comes from Context.getCacheDir(), a public API.
 extern "C" JNIEXPORT void JNICALL
 Java_com_skiaimageresize_SkiaImageResizeCache_nativeSetCacheDirectory(

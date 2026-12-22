@@ -18,17 +18,22 @@ public class SkiaImageResizeCacheModule extends ReactContextBaseJavaModule {
     return NAME;
   }
 
+  /**
+   * Returns whether C++ has the directory. Must not return void: React Native
+   * rejects a module with a blocking synchronous method that does.
+   */
   @ReactMethod(isBlockingSynchronousMethod = true)
-  public void install() {
-    install(getReactApplicationContext());
+  public boolean install() {
+    return install(getReactApplicationContext());
   }
 
-  private static void install(ReactApplicationContext context) {
+  private static boolean install(ReactApplicationContext context) {
     SkiaImageResizeCache.remember(context);
     try {
-      SkiaImageResizeCache.installIntoNative();
+      return SkiaImageResizeCache.installIntoNative();
     } catch (UnsatisfiedLinkError ignored) {
       // resizeFile reports WRITE_FAILED if the directory was never set.
+      return false;
     }
   }
 }

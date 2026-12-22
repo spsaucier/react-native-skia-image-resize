@@ -89,7 +89,7 @@ public:
     } else {
       return std::nullopt;
     }
-    Reader reader{data, size, tiff.bigEndian};
+    Reader reader{data, size, tiff.bigEndian, kMaxValueCopies * size};
     if (reader.u16(2) != 42) {
       return std::nullopt;
     }
@@ -258,10 +258,17 @@ public:
   }
 
 private:
+  // Entries may share a value, so the values can add up to more than the data.
+  // A crafted file could point thousands of entries at the same large value;
+  // this caps the total at a multiple of the data no real file comes near.
+  static constexpr uint64_t kMaxValueCopies = 4;
+
   struct Reader {
     const uint8_t *data;
     size_t size;
     bool bigEndian;
+    // How many more bytes of values may be copied out of the data.
+    uint64_t budget;
 
     // Callers check the bounds first.
     uint16_t u16(size_t offset) const {
@@ -332,8 +339,9 @@ private:
 
   // Reads the IFD at `offset` into `ifd`, its pointers to other IFDs into
   // `pointers`. False when the IFD itself lies outside the data; an entry
-  // whose value does, or that repeats a tag, is left out.
-  static bool readIfd(const Reader &reader, uint32_t offset, Ifd &ifd,
+  // whose value does, that repeats a tag, or that exceeds the reader's budget
+  // is left out.
+  static bool readIfd(Reader &reader, uint32_t offset, Ifd &ifd,
                       std::vector<Entry> &pointers) {
     if (offset < 8 || static_cast<uint64_t>(offset) + 2 > reader.size) {
       return false;
@@ -366,6 +374,10 @@ private:
         }
         value = reader.data + valueOffset;
       }
+      if (size > reader.budget) {
+        continue;
+      }
+      reader.budget -= size;
       entry.value.assign(value, value + size);
       if (isPointer(entry.tag)) {
         pointers.push_back(std::move(entry));

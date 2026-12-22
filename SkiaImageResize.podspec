@@ -15,19 +15,8 @@ if skia_pkg.nil?
         "It ships the Skia headers and, through its own dependencies, the Skia binaries this library links."
 end
 
+# The react-native-skia pod checks that its Skia binaries are present.
 use_graphite = File.exist?(File.join(skia_pkg, "libs", ".graphite"))
-apple_pkg_name = use_graphite ? "react-native-skia-graphite-apple-ios" : "react-native-skia-apple-ios"
-apple_pkg = resolve_node_package.call(apple_pkg_name, __dir__)
-if apple_pkg.nil?
-  raise "react-native-skia-image-resize: #{apple_pkg_name} is not installed. " \
-        "Install @shopify/react-native-skia so that package is present."
-end
-
-skia_xcframework = File.join(apple_pkg, "libs", "libskia.xcframework")
-unless File.exist?(skia_xcframework)
-  raise "react-native-skia-image-resize: libskia.xcframework not found in #{apple_pkg_name}."
-end
-
 preprocessor_defs = use_graphite ?
   "$(inherited) SK_RELEASE=1 SK_GRAPHITE=1" :
   "$(inherited) SK_RELEASE=1 SK_GANESH=1 SK_METAL=1"
@@ -45,7 +34,6 @@ Pod::Spec.new do |s|
 
   s.source_files = "ios/**/*.{h,m,mm,swift}", "cpp/**/*.{hpp,cpp,c,h}"
   s.public_header_files = "ios/include/*.h"
-  s.header_mappings_dir = "cpp"
 
   # react-native-skia vendors libskia.xcframework into the app. This pod
   # references Skia codec symbols and leaves them for the app link, so the

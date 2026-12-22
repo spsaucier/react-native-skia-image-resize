@@ -4,15 +4,13 @@ Off-thread resizing and conversion of JPEG, PNG and WebP files for React Native.
 
 This package is a plugin used alongside [`@shopify/react-native-skia`](https://github.com/Shopify/react-native-skia). It compiles against the Skia headers shipped in that package and uses the same prebuilt `libskia` that package installs (`react-native-skia-android` on Android, `react-native-skia-apple-ios` on iOS). It does not call `Skia.Image` or any other react-native-skia JavaScript API. The peer dependency is there so the headers and the native Skia library are present and stay on the same version.
 
-On iOS the Skia symbols come from the copy react-native-skia already links. On Android this library links `libskia.a` into its own native module, and react-native-skia keeps a separate copy inside `librnskia.so`.
+On iOS the Skia symbols come from the copy react-native-skia already links. On Android `libskia.a` is linked into the app's native module library (`libappmodules.so`) together with this library, and react-native-skia keeps a separate copy inside `librnskia.so`.
 
 ## Install
 
 ```sh
 npm install react-native-skia-image-resize @shopify/react-native-skia
 ```
-
-The npm name `react-native-skia-image-resize` was unclaimed when this package was prepared. It has not been published.
 
 iOS:
 
@@ -22,7 +20,7 @@ cd ios && pod install
 
 Android autolinking picks the library up. The app needs the React Native new architecture, which current react-native-skia already requires.
 
-On Android the copies go under `Context.getCacheDir()/skia-image-resize`. A small Java initializer records that directory with the public Android API and passes it to C++ after native libraries load. On iOS the module records `NSCachesDirectory` when it loads.
+On Android the copies go under `Context.getCacheDir()/skia-image-resize`. A small Java module passes that directory to C++ before the first resize. It relies on React Native's legacy native module interop, which is on by default. On iOS the module records `NSCachesDirectory` when it loads.
 
 ## Usage
 
@@ -74,10 +72,10 @@ On failure the promise rejects with an `Error` whose `code` is one of the follow
 | --- | --- |
 | `INVALID_PATH` | `path` is not a string, an absolute path, or a `file://` URI. |
 | `INVALID_OPTIONS` | The options are missing or invalid. |
-| `FILE_NOT_FOUND` | There is no regular file at `path`. |
+| `FILE_NOT_FOUND` | There is no regular file at `path`, or it cannot be read. |
 | `UNSUPPORTED_FORMAT` | The file is not a JPEG, PNG or WebP image. |
 | `DECODE_FAILED` | The image could not be decoded. |
-| `ENCODE_FAILED` | The copy could not be encoded. |
+| `ENCODE_FAILED` | The copy could not be encoded, for example because it is larger than the output format allows (16383 pixels a side for WebP), or its EXIF does not fit in a JPEG (64 KB). |
 | `WRITE_FAILED` | The copy could not be written to the cache directory. |
 | `UNSUPPORTED_PLATFORM` | Web, and any platform other than iOS and Android. |
 
@@ -89,13 +87,13 @@ On failure the promise rejects with an `Error` whose `code` is one of the follow
 
 ## Tests
 
-The C++ resize and EXIF core can be built on Linux without a device:
+The C++ resize and EXIF core can be built and tested on Linux x64 without a device:
 
 ```sh
 yarn test:host
 ```
 
-That script downloads a Linux Skia build, compiles `cpp/resize`, and checks fit, paths, resize, conversion, EXIF, orientation and the error codes. iOS and Android app builds have not been run for this package.
+That script downloads a Linux Skia build, compiles `cpp/resize`, and checks fit, paths, resize, conversion, EXIF, orientation and the error codes. CI also builds the example app for iOS and Android.
 
 ## License
 

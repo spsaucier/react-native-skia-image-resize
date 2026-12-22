@@ -5,35 +5,17 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Walk up to the app's node_modules. The Skia headers and the prebuilt
-# libskia.a ship with @shopify/react-native-skia and the binary package it
-# depends on. This library links that same libskia.a; it does not call into
-# react-native-skia's JS or JNI module. react-native-skia keeps its own copy
-# inside librnskia.so, so the two do not share one Skia image.
-function(find_node_modules start out)
-  set(dir "${start}")
-  while(dir)
-    if(EXISTS "${dir}/node_modules/react-native")
-      set(${out} "${dir}/node_modules" PARENT_SCOPE)
-      return()
-    endif()
-    get_filename_component(parent "${dir}" DIRECTORY)
-    if(parent STREQUAL dir)
-      break()
-    endif()
-    set(dir "${parent}")
-  endwhile()
-  message(FATAL_ERROR "react-native-skia-image-resize: could not find node_modules")
-endfunction()
-
-find_node_modules("${CMAKE_CURRENT_SOURCE_DIR}" NODE_MODULES)
-
-# Node's resolver follows the same lookup an app uses, including a package
-# nested under @shopify/react-native-skia.
-function(resolve_node_package name out)
+# The Skia headers and the prebuilt libskia.a ship with
+# @shopify/react-native-skia and the binary package it depends on. This library
+# links that same libskia.a; it does not call into react-native-skia's JS or JNI
+# module. react-native-skia keeps its own copy inside librnskia.so, so the two
+# do not share one Skia image.
+#
+# Finds a package with Node's own lookup, starting from the directory `from`.
+function(resolve_node_package name from out)
   execute_process(
     COMMAND node -e "process.stdout.write(require('path').dirname(require.resolve('${name}/package.json')))"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    WORKING_DIRECTORY "${from}"
     OUTPUT_VARIABLE resolved
     ERROR_QUIET
     RESULT_VARIABLE status
@@ -45,46 +27,29 @@ function(resolve_node_package name out)
   endif()
 endfunction()
 
-resolve_node_package("@shopify/react-native-skia" SKIA_PACKAGE)
-if(SKIA_PACKAGE STREQUAL "")
-  set(SKIA_PACKAGE "${NODE_MODULES}/@shopify/react-native-skia")
-endif()
+resolve_node_package(
+  "@shopify/react-native-skia" "${CMAKE_CURRENT_SOURCE_DIR}" SKIA_PACKAGE)
 if(NOT EXISTS "${SKIA_PACKAGE}/cpp/skia/include/core/SkBitmap.h")
   message(FATAL_ERROR
     "react-native-skia-image-resize: @shopify/react-native-skia is not installed. "
     "Its package ships the Skia headers this library compiles against.")
 endif()
 
-set(USE_GRAPHITE OFF)
 if(EXISTS "${SKIA_PACKAGE}/libs/.graphite")
   set(USE_GRAPHITE ON)
-endif()
-
-if(USE_GRAPHITE)
-  resolve_node_package("react-native-skia-graphite-android" SKIA_BIN_PACKAGE)
-  if(SKIA_BIN_PACKAGE STREQUAL "")
-    set(SKIA_BIN_PACKAGE "${NODE_MODULES}/react-native-skia-graphite-android")
-  endif()
+  set(SKIA_BIN_NAME "react-native-skia-graphite-android")
 else()
-  resolve_node_package("react-native-skia-android" SKIA_BIN_PACKAGE)
-  if(SKIA_BIN_PACKAGE STREQUAL "")
-    set(SKIA_BIN_PACKAGE "${NODE_MODULES}/react-native-skia-android")
-  endif()
+  set(USE_GRAPHITE OFF)
+  set(SKIA_BIN_NAME "react-native-skia-android")
 endif()
 
-# Yarn and npm may nest the binary package under the Skia package.
-if(NOT EXISTS "${SKIA_BIN_PACKAGE}/libs/${ANDROID_ABI}/libskia.a")
-  if(USE_GRAPHITE)
-    set(SKIA_BIN_PACKAGE "${SKIA_PACKAGE}/node_modules/react-native-skia-graphite-android")
-  else()
-    set(SKIA_BIN_PACKAGE "${SKIA_PACKAGE}/node_modules/react-native-skia-android")
-  endif()
-endif()
-
+# Looked up from react-native-skia, whose dependency it is: that finds the
+# version matching the headers, whether it is hoisted, nested or in pnpm's store.
+resolve_node_package("${SKIA_BIN_NAME}" "${SKIA_PACKAGE}" SKIA_BIN_PACKAGE)
 set(SKIA_LIB "${SKIA_BIN_PACKAGE}/libs/${ANDROID_ABI}/libskia.a")
 if(NOT EXISTS "${SKIA_LIB}")
   message(FATAL_ERROR
-    "react-native-skia-image-resize: libskia.a not found at ${SKIA_LIB}. "
+    "react-native-skia-image-resize: libskia.a for ${ANDROID_ABI} not found in ${SKIA_BIN_NAME}. "
     "Install @shopify/react-native-skia so its Skia binaries are present.")
 endif()
 

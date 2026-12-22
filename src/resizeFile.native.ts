@@ -1,4 +1,4 @@
-import { NativeModules, TurboModuleRegistry } from 'react-native';
+import { NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 import SkiaImageResize from './NativeSkiaImageResize';
 import type {
   ResizeFileErrorCode,
@@ -6,14 +6,19 @@ import type {
   ResizeFileResult,
 } from './types';
 
-type CacheModule = { install?: () => void };
+type CacheModule = { install?: () => boolean };
 
-// Android records Context.getCacheDir() when this module starts. Calling
-// install again covers a late start. iOS has no such module.
+// On Android, this module passes Context.getCacheDir() to C++. It is needed
+// once per process. iOS sets its directory natively, and has no such module.
+let cacheDirectoryInstalled = Platform.OS !== 'android';
+
 function installCacheDirectory() {
+  if (cacheDirectoryInstalled) {
+    return;
+  }
   const module = (TurboModuleRegistry.get('SkiaImageResizeCache') ??
     NativeModules.SkiaImageResizeCache) as CacheModule | undefined;
-  module?.install?.();
+  cacheDirectoryInstalled = module?.install?.() === true;
 }
 
 function reject(

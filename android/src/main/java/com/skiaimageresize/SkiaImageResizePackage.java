@@ -38,9 +38,9 @@ public class SkiaImageResizePackage extends BaseReactPackage implements ReactPac
               SkiaImageResizeCacheModule.NAME,
               SkiaImageResizeCacheModule.class.getName(),
               false,
-              // Created at startup, after native libraries load, so the
-              // cache directory is set before JavaScript calls resizeFile.
-              true,
+              // Created on demand: resizeFile looks it up before its first
+              // native call, after native libraries have loaded.
+              false,
               false,
               false));
       return modules;

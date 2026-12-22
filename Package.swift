@@ -8,19 +8,40 @@ import PackageDescription
 let packageRoot = URL(fileURLWithPath: Context.packageDirectory)
   .resolvingSymlinksInPath().path
 
-let binariesPath = [
-  "../react-native-skia-apple-ios", // consumer: sibling in node_modules
-  "node_modules/react-native-skia-apple-ios", // this repo
-  "example/node_modules/react-native-skia-apple-ios",
-]
-.map { "\(packageRoot)/\($0)" }
-.first { FileManager.default.fileExists(atPath: "\($0)/Package.swift") }
+func firstExisting(_ candidates: [String], containing file: String) -> String? {
+  candidates
+    .map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
+    .first { FileManager.default.fileExists(atPath: "\($0)/\(file)") }
+}
+
+// The Skia headers this library compiles against.
+let skiaPath = firstExisting(
+  [
+    "\(packageRoot)/../@shopify/react-native-skia", // consumer: sibling in node_modules
+    // This repo: the copy the example app links comes first, because SwiftPM
+    // allows one location per package.
+    "\(packageRoot)/example/node_modules/@shopify/react-native-skia",
+    "\(packageRoot)/node_modules/@shopify/react-native-skia",
+  ], containing: "cpp/skia/include/core/SkBitmap.h")
+
+guard let skiaPath else {
+  fatalError(
+    """
+    @shopify/react-native-skia was not found next to react-native-skia-image-resize. \
+    It ships the Skia headers this package compiles against.
+    """)
+}
+
+// The binaries react-native-skia itself links, found the way it finds them.
+let binariesPath = firstExisting(
+  ["\(skiaPath)/../../react-native-skia-apple-ios"], containing: "Package.swift")
 
 guard let binariesPath else {
   fatalError(
     """
-    react-native-skia-apple-ios was not found next to this package. \
-    Install @shopify/react-native-skia so its Skia binaries are present.
+    react-native-skia-apple-ios was not found next to @shopify/react-native-skia. \
+    It ships the prebuilt Skia binaries this package links. Reinstall \
+    dependencies without --omit=optional, on macOS.
     """)
 }
 
@@ -58,10 +79,10 @@ let package = Package(
       cxxSettings: [
         .headerSearchPath("cpp"),
         .headerSearchPath("cpp/resize"),
-        // Headers ship in @shopify/react-native-skia, beside this package.
-        .headerSearchPath("../@shopify/react-native-skia/cpp/skia"),
-        .headerSearchPath("node_modules/@shopify/react-native-skia/cpp/skia"),
-        .headerSearchPath("example/node_modules/@shopify/react-native-skia/cpp/skia"),
+        // The Skia headers are in another package, and SwiftPM rejects a
+        // .headerSearchPath outside this one. Unsafe flags are allowed because
+        // React Native references this package by local path.
+        .unsafeFlags(["-I\(skiaPath)/cpp/skia"]),
         .define("SK_RELEASE", to: "1"),
         .define("SK_GANESH", to: "1"),
         .define("SK_METAL", to: "1"),
