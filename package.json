@@ -47,14 +47,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://origin.cursor.com/git/stevos/tmp-6f3eb52149c1e77a.git"
+    "url": "git+https://github.com/spsaucier/react-native-skia-image-resize.git"
   },
   "author": "Stephen Saucier <spsaucier@gmail.com> (https://github.com/spsaucier)",
   "license": "MIT",
   "bugs": {
-    "url": "https://origin.cursor.com/git/stevos/tmp-6f3eb52149c1e77a/issues"
+    "url": "https://github.com/spsaucier/react-native-skia-image-resize/issues"
   },
-  "homepage": "https://origin.cursor.com/git/stevos/tmp-6f3eb52149c1e77a#readme",
+  "homepage": "https://github.com/spsaucier/react-native-skia-image-resize#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
