@@ -1,0 +1,228 @@
+{
+ "environment": {
+  "date": "2026-12-22T20:09:12.006Z",
+  "commit": "c324fea",
+  "cpu": "Intel(R) Xeon(R) Processor (family 6, model 207)",
+  "cores": 8,
+  "virtualMachine": true,
+  "ramGiB": 15.6,
+  "os": "Debian GNU/Linux 13 (trixie), Linux 6.12.115+, x64",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "loadAverageAtStart": [
+   5.41,
+   7.91,
+   12.29
+  ],
+  "loadAverageAtEnd": [
+   5.4,
+   7.46,
+   11.86
+  ]
+ },
+ "hermes": [
+  "LLVH version 8.0.0svn",
+  "Hermes release version: 0.12.0",
+  "HBC bytecode version: 96"
+ ],
+ "jpegJs": "0.4.4",
+ "settings": {
+  "QUALITY": 90,
+  "WARMUP": 1,
+  "ITERATIONS": {
+   "12.2 MP": 3,
+   "3.1 MP": 3,
+   "0.8 MP": 5
+  },
+  "flags": "-O",
+  "units": "milliseconds"
+ },
+ "rows": [
+  {
+   "input": "12.2 MP",
+   "total": {
+    "n": 3,
+    "median": 10503,
+    "min": 10380,
+    "max": 10504
+   },
+   "decode": {
+    "n": 3,
+    "median": 7618,
+    "min": 7498,
+    "max": 7649
+   },
+   "scale": {
+    "n": 3,
+    "median": 879,
+    "min": 855,
+    "max": 909
+   },
+   "encode": {
+    "n": 3,
+    "median": 2000,
+    "min": 1973,
+    "max": 2006
+   },
+   "samples": [
+    {
+     "width": 1920,
+     "height": 1440,
+     "bytes": 488824,
+     "decode": 7498,
+     "scale": 909,
+     "encode": 1973,
+     "total": 10380
+    },
+    {
+     "width": 1920,
+     "height": 1440,
+     "bytes": 488824,
+     "decode": 7618,
+     "scale": 879,
+     "encode": 2006,
+     "total": 10503
+    },
+    {
+     "width": 1920,
+     "height": 1440,
+     "bytes": 488824,
+     "decode": 7649,
+     "scale": 855,
+     "encode": 2000,
+     "total": 10504
+    }
+   ]
+  },
+  {
+   "input": "3.1 MP",
+   "total": {
+    "n": 3,
+    "median": 2878,
+    "min": 2869,
+    "max": 2881
+   },
+   "decode": {
+    "n": 3,
+    "median": 1994,
+    "min": 1942,
+    "max": 2068
+   },
+   "scale": {
+    "n": 3,
+    "median": 254,
+    "min": 234,
+    "max": 264
+   },
+   "encode": {
+    "n": 3,
+    "median": 633,
+    "min": 567,
+    "max": 672
+   },
+   "samples": [
+    {
+     "width": 1024,
+     "height": 768,
+     "bytes": 146872,
+     "decode": 1942,
+     "scale": 264,
+     "encode": 672,
+     "total": 2878
+    },
+    {
+     "width": 1024,
+     "height": 768,
+     "bytes": 146872,
+     "decode": 1994,
+     "scale": 254,
+     "encode": 633,
+     "total": 2881
+    },
+    {
+     "width": 1024,
+     "height": 768,
+     "bytes": 146872,
+     "decode": 2068,
+     "scale": 234,
+     "encode": 567,
+     "total": 2869
+    }
+   ]
+  },
+  {
+   "input": "0.8 MP",
+   "total": {
+    "n": 5,
+    "median": 708,
+    "min": 700,
+    "max": 718
+   },
+   "decode": {
+    "n": 5,
+    "median": 489,
+    "min": 481,
+    "max": 498
+   },
+   "scale": {
+    "n": 5,
+    "median": 56,
+    "min": 56,
+    "max": 57
+   },
+   "encode": {
+    "n": 5,
+    "median": 160,
+    "min": 157,
+    "max": 181
+   },
+   "samples": [
+    {
+     "width": 512,
+     "height": 384,
+     "bytes": 39866,
+     "decode": 489,
+     "scale": 56,
+     "encode": 160,
+     "total": 705
+    },
+    {
+     "width": 512,
+     "height": 384,
+     "bytes": 39866,
+     "decode": 481,
+     "scale": 56,
+     "encode": 181,
+     "total": 718
+    },
+    {
+     "width": 512,
+     "height": 384,
+     "bytes": 39866,
+     "decode": 489,
+     "scale": 56,
+     "encode": 163,
+     "total": 708
+    },
+    {
+     "width": 512,
+     "height": 384,
+     "bytes": 39866,
+     "decode": 486,
+     "scale": 57,
+     "encode": 157,
+     "total": 700
+    },
+    {
+     "width": 512,
+     "height": 384,
+     "bytes": 39866,
+     "decode": 498,
+     "scale": 56,
+     "encode": 159,
+     "total": 713
+    }
+   ]
+  }
+ ]
+}

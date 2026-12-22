@@ -85,6 +85,23 @@ On failure the promise rejects with an `Error` whose `code` is one of the follow
 - Web rejects with `UNSUPPORTED_PLATFORM`.
 - An image that already fits, and whose format is unchanged, is returned as-is. Its pixels are not rewritten, even when its EXIF orientation is not 1.
 
+## Performance
+
+The gain is a free JavaScript thread. Decoding, scaling and encoding a camera photo takes many times the 16.7 ms a 60 Hz frame allows. On the JS thread, that delays touches, renders and JS-driven animations. `resizeFile` does the work on a background thread, and only the path, the options and a small result object cross into JavaScript.
+
+Resizing a 4032×3024 JPEG to 1920×1440, medians on a Linux x64 machine:
+
+| Approach | JS thread blocked | Total time |
+| --- | ---: | ---: |
+| Off-thread, as `resizeFile` does | **0.17 ms** | 268 ms |
+| Same C++ code on the JS thread | 253 ms | 253 ms |
+| jpeg-js on the JS thread, in Node | 1017 ms | 1017 ms |
+| jpeg-js on the JS thread, in Hermes v0.13.0 | 10.5 s | 10.5 s |
+
+These are not phone timings: nothing was measured on an iOS or Android device. The C++ core was called through a Node addon, not JSI. Resizes run one at a time, so a batch takes as long as its images added together, while peak memory stays at about one image's worth.
+
+See [docs/performance.md](./docs/performance.md) for dropped frames, memory, batches, the method, and how to measure on a device.
+
 ## Tests
 
 The C++ resize and EXIF core can be built and tested on Linux x64 without a device:

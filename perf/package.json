@@ -1,0 +1,11 @@
+{
+  "name": "react-native-skia-image-resize-perf",
+  "private": true,
+  "description": "Host measurements for docs/performance.md. Not published.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "jpeg-js": "0.4.4",
+    "node-api-headers": "^1.5.0"
+  }
+}

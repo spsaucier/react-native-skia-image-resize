@@ -1,0 +1,1630 @@
+{
+ "environment": {
+  "date": "2026-12-22T20:07:50.063Z",
+  "commit": "c324fea",
+  "cpu": "Intel(R) Xeon(R) Processor (family 6, model 207)",
+  "cores": 8,
+  "virtualMachine": true,
+  "ramGiB": 15.6,
+  "os": "Debian GNU/Linux 13 (trixie), Linux 6.12.115+, x64",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "loadAverageAtStart": [
+   7.61,
+   8.73,
+   12.92
+  ],
+  "skiaMilestone": 145,
+  "addonCompiler": "g++ 14.2.0 -O2",
+  "jpegJs": "0.4.4",
+  "loadAverageAtEnd": [
+   5.41,
+   7.91,
+   12.29
+  ]
+ },
+ "settings": {
+  "QUALITY": 90,
+  "WARMUP": 2,
+  "ITERATIONS": 12,
+  "FRAME_ITERATIONS": 7,
+  "BATCH_ITERATIONS": 5,
+  "RSS_ITERATIONS": 3,
+  "frameMs": 16.666666666666668,
+  "units": "milliseconds, unless named otherwise"
+ },
+ "inputs": [
+  {
+   "name": "12.2 MP",
+   "width": 4032,
+   "height": 3024,
+   "maxWidth": 1920,
+   "maxHeight": 1920,
+   "fileSize": 3025742
+  },
+  {
+   "name": "3.1 MP",
+   "width": 2048,
+   "height": 1536,
+   "maxWidth": 1024,
+   "maxHeight": 1024,
+   "fileSize": 788321
+  },
+  {
+   "name": "0.8 MP",
+   "width": 1024,
+   "height": 768,
+   "maxWidth": 512,
+   "maxHeight": 512,
+   "fileSize": 201672
+  }
+ ],
+ "single": [
+  {
+   "input": "12.2 MP",
+   "mode": "offThread",
+   "wall": {
+    "n": 12,
+    "median": 267.838507,
+    "min": 255.118374,
+    "max": 294.977384
+   },
+   "blocked": {
+    "n": 12,
+    "median": 0.1659755,
+    "min": 0.137709,
+    "max": 0.201955
+   },
+   "call": {
+    "n": 12,
+    "median": 0.0388805,
+    "min": 0.034363,
+    "max": 0.052115
+   },
+   "settle": {
+    "n": 12,
+    "median": 0.1212155,
+    "min": 0.099141,
+    "max": 0.155123
+   },
+   "samples": [
+    {
+     "wall": 262.640282,
+     "blocked": 0.179215,
+     "call": 0.043494,
+     "settle": 0.135721
+    },
+    {
+     "wall": 266.808157,
+     "blocked": 0.200219,
+     "call": 0.049993,
+     "settle": 0.150226
+    },
+    {
+     "wall": 256.592962,
+     "blocked": 0.201955,
+     "call": 0.046832,
+     "settle": 0.155123
+    },
+    {
+     "wall": 292.291944,
+     "blocked": 0.173608,
+     "call": 0.052115,
+     "settle": 0.121493
+    },
+    {
+     "wall": 270.624351,
+     "blocked": 0.146822,
+     "call": 0.034727,
+     "settle": 0.112095
+    },
+    {
+     "wall": 259.955026,
+     "blocked": 0.18018900000000002,
+     "call": 0.03542,
+     "settle": 0.144769
+    },
+    {
+     "wall": 272.326207,
+     "blocked": 0.181242,
+     "call": 0.051729,
+     "settle": 0.129513
+    },
+    {
+     "wall": 268.868857,
+     "blocked": 0.150699,
+     "call": 0.039193,
+     "settle": 0.111506
+    },
+    {
+     "wall": 261.003527,
+     "blocked": 0.137709,
+     "call": 0.038568,
+     "settle": 0.099141
+    },
+    {
+     "wall": 269.138446,
+     "blocked": 0.147102,
+     "call": 0.03586,
+     "settle": 0.111242
+    },
+    {
+     "wall": 294.977384,
+     "blocked": 0.153391,
+     "call": 0.034363,
+     "settle": 0.119028
+    },
+    {
+     "wall": 255.118374,
+     "blocked": 0.158343,
+     "call": 0.037405,
+     "settle": 0.120938
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "nativeOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 253.3271615,
+    "min": 241.715348,
+    "max": 269.216964
+   },
+   "blocked": {
+    "n": 12,
+    "median": 253.3271615,
+    "min": 241.715348,
+    "max": 269.216964
+   },
+   "samples": [
+    {
+     "wall": 242.321833,
+     "blocked": 242.321833
+    },
+    {
+     "wall": 241.715348,
+     "blocked": 241.715348
+    },
+    {
+     "wall": 253.095482,
+     "blocked": 253.095482
+    },
+    {
+     "wall": 261.694509,
+     "blocked": 261.694509
+    },
+    {
+     "wall": 255.640021,
+     "blocked": 255.640021
+    },
+    {
+     "wall": 251.040255,
+     "blocked": 251.040255
+    },
+    {
+     "wall": 253.558841,
+     "blocked": 253.558841
+    },
+    {
+     "wall": 258.790312,
+     "blocked": 258.790312
+    },
+    {
+     "wall": 252.94165,
+     "blocked": 252.94165
+    },
+    {
+     "wall": 269.216964,
+     "blocked": 269.216964
+    },
+    {
+     "wall": 260.594309,
+     "blocked": 260.594309
+    },
+    {
+     "wall": 251.746398,
+     "blocked": 251.746398
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "jpegJsOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 1016.777795,
+    "min": 974.360382,
+    "max": 1059.298593
+   },
+   "blocked": {
+    "n": 12,
+    "median": 1016.777795,
+    "min": 974.360382,
+    "max": 1059.298593
+   },
+   "samples": [
+    {
+     "wall": 1018.976753,
+     "blocked": 1018.976753
+    },
+    {
+     "wall": 998.850806,
+     "blocked": 998.850806
+    },
+    {
+     "wall": 992.641449,
+     "blocked": 992.641449
+    },
+    {
+     "wall": 1014.578837,
+     "blocked": 1014.578837
+    },
+    {
+     "wall": 1033.887147,
+     "blocked": 1033.887147
+    },
+    {
+     "wall": 1036.93069,
+     "blocked": 1036.93069
+    },
+    {
+     "wall": 1059.298593,
+     "blocked": 1059.298593
+    },
+    {
+     "wall": 1051.327139,
+     "blocked": 1051.327139
+    },
+    {
+     "wall": 1058.907647,
+     "blocked": 1058.907647
+    },
+    {
+     "wall": 997.274133,
+     "blocked": 997.274133
+    },
+    {
+     "wall": 1007.236775,
+     "blocked": 1007.236775
+    },
+    {
+     "wall": 974.360382,
+     "blocked": 974.360382
+    }
+   ]
+  },
+  {
+   "input": "3.1 MP",
+   "mode": "offThread",
+   "wall": {
+    "n": 12,
+    "median": 68.99223599999999,
+    "min": 61.372039,
+    "max": 79.099882
+   },
+   "blocked": {
+    "n": 12,
+    "median": 0.127507,
+    "min": 0.10825000000000001,
+    "max": 1.305911
+   },
+   "call": {
+    "n": 12,
+    "median": 0.0373785,
+    "min": 0.030379,
+    "max": 1.206023
+   },
+   "settle": {
+    "n": 12,
+    "median": 0.090407,
+    "min": 0.069861,
+    "max": 0.117957
+   },
+   "samples": [
+    {
+     "wall": 68.024261,
+     "blocked": 0.12359300000000001,
+     "call": 0.039404,
+     "settle": 0.084189
+    },
+    {
+     "wall": 72.328685,
+     "blocked": 0.148871,
+     "call": 0.030914,
+     "settle": 0.117957
+    },
+    {
+     "wall": 62.137484,
+     "blocked": 0.124933,
+     "call": 0.036843,
+     "settle": 0.08809
+    },
+    {
+     "wall": 67.08953,
+     "blocked": 0.135927,
+     "call": 0.030436,
+     "settle": 0.105491
+    },
+    {
+     "wall": 77.305562,
+     "blocked": 0.12296499999999999,
+     "call": 0.038858,
+     "settle": 0.084107
+    },
+    {
+     "wall": 64.363488,
+     "blocked": 0.121979,
+     "call": 0.030379,
+     "settle": 0.0916
+    },
+    {
+     "wall": 79.099882,
+     "blocked": 0.130081,
+     "call": 0.040867,
+     "settle": 0.089214
+    },
+    {
+     "wall": 70.22793,
+     "blocked": 1.305911,
+     "call": 1.206023,
+     "settle": 0.099888
+    },
+    {
+     "wall": 61.372039,
+     "blocked": 0.10825000000000001,
+     "call": 0.038389,
+     "settle": 0.069861
+    },
+    {
+     "wall": 68.396063,
+     "blocked": 0.145789,
+     "call": 0.033041,
+     "settle": 0.112748
+    },
+    {
+     "wall": 69.588409,
+     "blocked": 0.12453,
+     "call": 0.037914,
+     "settle": 0.086616
+    },
+    {
+     "wall": 77.205649,
+     "blocked": 0.145516,
+     "call": 0.033328,
+     "settle": 0.112188
+    }
+   ]
+  },
+  {
+   "input": "3.1 MP",
+   "mode": "nativeOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 65.0121575,
+    "min": 61.15116,
+    "max": 83.616092
+   },
+   "blocked": {
+    "n": 12,
+    "median": 65.0121575,
+    "min": 61.15116,
+    "max": 83.616092
+   },
+   "samples": [
+    {
+     "wall": 63.853229,
+     "blocked": 63.853229
+    },
+    {
+     "wall": 63.715549,
+     "blocked": 63.715549
+    },
+    {
+     "wall": 64.244741,
+     "blocked": 64.244741
+    },
+    {
+     "wall": 66.26563,
+     "blocked": 66.26563
+    },
+    {
+     "wall": 67.412649,
+     "blocked": 67.412649
+    },
+    {
+     "wall": 62.959701,
+     "blocked": 62.959701
+    },
+    {
+     "wall": 83.616092,
+     "blocked": 83.616092
+    },
+    {
+     "wall": 64.100883,
+     "blocked": 64.100883
+    },
+    {
+     "wall": 61.15116,
+     "blocked": 61.15116
+    },
+    {
+     "wall": 68.59227,
+     "blocked": 68.59227
+    },
+    {
+     "wall": 67.145767,
+     "blocked": 67.145767
+    },
+    {
+     "wall": 65.779574,
+     "blocked": 65.779574
+    }
+   ]
+  },
+  {
+   "input": "3.1 MP",
+   "mode": "jpegJsOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 296.883174,
+    "min": 280.168015,
+    "max": 329.145127
+   },
+   "blocked": {
+    "n": 12,
+    "median": 296.883174,
+    "min": 280.168015,
+    "max": 329.145127
+   },
+   "samples": [
+    {
+     "wall": 307.103533,
+     "blocked": 307.103533
+    },
+    {
+     "wall": 292.34266,
+     "blocked": 292.34266
+    },
+    {
+     "wall": 322.813586,
+     "blocked": 322.813586
+    },
+    {
+     "wall": 298.021479,
+     "blocked": 298.021479
+    },
+    {
+     "wall": 295.744869,
+     "blocked": 295.744869
+    },
+    {
+     "wall": 295.596981,
+     "blocked": 295.596981
+    },
+    {
+     "wall": 314.081617,
+     "blocked": 314.081617
+    },
+    {
+     "wall": 284.817278,
+     "blocked": 284.817278
+    },
+    {
+     "wall": 329.145127,
+     "blocked": 329.145127
+    },
+    {
+     "wall": 287.878817,
+     "blocked": 287.878817
+    },
+    {
+     "wall": 312.262021,
+     "blocked": 312.262021
+    },
+    {
+     "wall": 280.168015,
+     "blocked": 280.168015
+    }
+   ]
+  },
+  {
+   "input": "0.8 MP",
+   "mode": "offThread",
+   "wall": {
+    "n": 12,
+    "median": 20.6634765,
+    "min": 15.558044,
+    "max": 32.031916
+   },
+   "blocked": {
+    "n": 12,
+    "median": 0.105971,
+    "min": 0.062401,
+    "max": 0.135936
+   },
+   "call": {
+    "n": 12,
+    "median": 0.039348999999999995,
+    "min": 0.032291,
+    "max": 0.052914
+   },
+   "settle": {
+    "n": 12,
+    "median": 0.0610045,
+    "min": 0.029752,
+    "max": 0.085786
+   },
+   "samples": [
+    {
+     "wall": 16.231537,
+     "blocked": 0.096063,
+     "call": 0.037665,
+     "settle": 0.058398
+    },
+    {
+     "wall": 15.694943,
+     "blocked": 0.08960699999999999,
+     "call": 0.034527,
+     "settle": 0.05508
+    },
+    {
+     "wall": 20.126528,
+     "blocked": 0.135936,
+     "call": 0.052914,
+     "settle": 0.083022
+    },
+    {
+     "wall": 21.200425,
+     "blocked": 0.113477,
+     "call": 0.047521,
+     "settle": 0.065956
+    },
+    {
+     "wall": 24.343856,
+     "blocked": 0.124079,
+     "call": 0.045722,
+     "settle": 0.078357
+    },
+    {
+     "wall": 32.031916,
+     "blocked": 0.131463,
+     "call": 0.045677,
+     "settle": 0.085786
+    },
+    {
+     "wall": 27.1357,
+     "blocked": 0.10199,
+     "call": 0.041033,
+     "settle": 0.060957
+    },
+    {
+     "wall": 15.755354,
+     "blocked": 0.09522900000000001,
+     "call": 0.034177,
+     "settle": 0.061052
+    },
+    {
+     "wall": 27.066524,
+     "blocked": 0.109952,
+     "call": 0.051416,
+     "settle": 0.058536
+    },
+    {
+     "wall": 15.558044,
+     "blocked": 0.062401,
+     "call": 0.032649,
+     "settle": 0.029752
+    },
+    {
+     "wall": 15.604468,
+     "blocked": 0.072466,
+     "call": 0.032291,
+     "settle": 0.040175
+    },
+    {
+     "wall": 23.067666,
+     "blocked": 0.11299800000000002,
+     "call": 0.03613,
+     "settle": 0.076868
+    }
+   ]
+  },
+  {
+   "input": "0.8 MP",
+   "mode": "nativeOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 16.0067675,
+    "min": 15.556942,
+    "max": 30.128942
+   },
+   "blocked": {
+    "n": 12,
+    "median": 16.0067675,
+    "min": 15.556942,
+    "max": 30.128942
+   },
+   "samples": [
+    {
+     "wall": 15.587015,
+     "blocked": 15.587015
+    },
+    {
+     "wall": 15.6808,
+     "blocked": 15.6808
+    },
+    {
+     "wall": 16.332735,
+     "blocked": 16.332735
+    },
+    {
+     "wall": 20.842381,
+     "blocked": 20.842381
+    },
+    {
+     "wall": 21.733127,
+     "blocked": 21.733127
+    },
+    {
+     "wall": 30.128942,
+     "blocked": 30.128942
+    },
+    {
+     "wall": 15.593483,
+     "blocked": 15.593483
+    },
+    {
+     "wall": 15.556942,
+     "blocked": 15.556942
+    },
+    {
+     "wall": 16.974656,
+     "blocked": 16.974656
+    },
+    {
+     "wall": 15.57919,
+     "blocked": 15.57919
+    },
+    {
+     "wall": 15.596862,
+     "blocked": 15.596862
+    },
+    {
+     "wall": 24.036198,
+     "blocked": 24.036198
+    }
+   ]
+  },
+  {
+   "input": "0.8 MP",
+   "mode": "jpegJsOnJsThread",
+   "wall": {
+    "n": 12,
+    "median": 81.3331665,
+    "min": 64.087958,
+    "max": 145.239189
+   },
+   "blocked": {
+    "n": 12,
+    "median": 81.3331665,
+    "min": 64.087958,
+    "max": 145.239189
+   },
+   "samples": [
+    {
+     "wall": 64.087958,
+     "blocked": 64.087958
+    },
+    {
+     "wall": 65.481813,
+     "blocked": 65.481813
+    },
+    {
+     "wall": 119.132148,
+     "blocked": 119.132148
+    },
+    {
+     "wall": 99.910474,
+     "blocked": 99.910474
+    },
+    {
+     "wall": 96.056818,
+     "blocked": 96.056818
+    },
+    {
+     "wall": 145.239189,
+     "blocked": 145.239189
+    },
+    {
+     "wall": 64.591965,
+     "blocked": 64.591965
+    },
+    {
+     "wall": 67.768782,
+     "blocked": 67.768782
+    },
+    {
+     "wall": 92.555166,
+     "blocked": 92.555166
+    },
+    {
+     "wall": 70.111167,
+     "blocked": 70.111167
+    },
+    {
+     "wall": 65.29903,
+     "blocked": 65.29903
+    },
+    {
+     "wall": 105.412213,
+     "blocked": 105.412213
+    }
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "input": "12.2 MP",
+   "mode": "idle",
+   "missedFrames": {
+    "n": 7,
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "longestGap": {
+    "n": 7,
+    "median": 17.325506999994104,
+    "min": 17.191457999993872,
+    "max": 18.22025499999654
+   },
+   "samples": [
+    {
+     "missed": 0,
+     "longestGap": 18.22025499999654
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.256290999997873
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.204482000001008
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.382634999998118
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.325506999994104
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.191457999993872
+    },
+    {
+     "missed": 0,
+     "longestGap": 18.16191699999763
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "offThread",
+   "missedFrames": {
+    "n": 7,
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "longestGap": {
+    "n": 7,
+    "median": 17.954545000000508,
+    "min": 17.169255000000703,
+    "max": 20.067535999995016
+   },
+   "samples": [
+    {
+     "missed": 0,
+     "longestGap": 17.954545000000508
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.169255000000703
+    },
+    {
+     "missed": 0,
+     "longestGap": 18.146537000000535
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.22579200000473
+    },
+    {
+     "missed": 0,
+     "longestGap": 20.067535999995016
+    },
+    {
+     "missed": 0,
+     "longestGap": 18.11397500000021
+    },
+    {
+     "missed": 0,
+     "longestGap": 17.22459600000002
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "nativeOnJsThread",
+   "missedFrames": {
+    "n": 7,
+    "median": 14,
+    "min": 14,
+    "max": 16
+   },
+   "longestGap": {
+    "n": 7,
+    "median": 261.69681899999705,
+    "min": 255.2891230000023,
+    "max": 297.4494399999967
+   },
+   "samples": [
+    {
+     "missed": 14,
+     "longestGap": 257.300261999997
+    },
+    {
+     "missed": 14,
+     "longestGap": 263.68396300000313
+    },
+    {
+     "missed": 14,
+     "longestGap": 261.69681899999705
+    },
+    {
+     "missed": 16,
+     "longestGap": 297.4494399999967
+    },
+    {
+     "missed": 14,
+     "longestGap": 255.2891230000023
+    },
+    {
+     "missed": 14,
+     "longestGap": 256.2540649999937
+    },
+    {
+     "missed": 15,
+     "longestGap": 268.7017510000005
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "jpegJsOnJsThread",
+   "missedFrames": {
+    "n": 7,
+    "median": 62,
+    "min": 59,
+    "max": 65
+   },
+   "longestGap": {
+    "n": 7,
+    "median": 1054.1353170000002,
+    "min": 1009.6306259999983,
+    "max": 1100.5902690000003
+   },
+   "samples": [
+    {
+     "missed": 65,
+     "longestGap": 1100.5902690000003
+    },
+    {
+     "missed": 61,
+     "longestGap": 1035.973503000001
+    },
+    {
+     "missed": 59,
+     "longestGap": 1009.6306259999983
+    },
+    {
+     "missed": 63,
+     "longestGap": 1078.962787000004
+    },
+    {
+     "missed": 62,
+     "longestGap": 1056.7913580000022
+    },
+    {
+     "missed": 60,
+     "longestGap": 1024.0411359999998
+    },
+    {
+     "missed": 62,
+     "longestGap": 1054.1353170000002
+    }
+   ]
+  }
+ ],
+ "batches": [
+  {
+   "input": "12.2 MP",
+   "images": 4,
+   "mode": "offThreadSerial",
+   "wall": {
+    "n": 5,
+    "median": 983.102559,
+    "min": 959.634616,
+    "max": 1032.465406
+   },
+   "blocked": {
+    "n": 5,
+    "median": 0.387376,
+    "min": 0.366557,
+    "max": 0.573119
+   },
+   "samples": [
+    {
+     "wall": 967.376655,
+     "blocked": 0.366557
+    },
+    {
+     "wall": 959.634616,
+     "blocked": 0.37728800000000007
+    },
+    {
+     "wall": 1032.465406,
+     "blocked": 0.573119
+    },
+    {
+     "wall": 983.102559,
+     "blocked": 0.387376
+    },
+    {
+     "wall": 988.094214,
+     "blocked": 0.391301
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "images": 4,
+   "mode": "offThreadParallel",
+   "wall": {
+    "n": 5,
+    "median": 258.875157,
+    "min": 253.782071,
+    "max": 276.352528
+   },
+   "blocked": {
+    "n": 5,
+    "median": 0.30538699999999996,
+    "min": 0.257489,
+    "max": 0.32971500000000004
+   },
+   "samples": [
+    {
+     "wall": 258.875157,
+     "blocked": 0.30538699999999996
+    },
+    {
+     "wall": 258.88964,
+     "blocked": 0.257489
+    },
+    {
+     "wall": 253.782071,
+     "blocked": 0.31009400000000004
+    },
+    {
+     "wall": 253.814477,
+     "blocked": 0.262959
+    },
+    {
+     "wall": 276.352528,
+     "blocked": 0.32971500000000004
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "images": 4,
+   "mode": "nativeOnJsThread",
+   "wall": {
+    "n": 5,
+    "median": 965.783193,
+    "min": 960.125707,
+    "max": 990.686982
+   },
+   "blocked": {
+    "n": 5,
+    "median": 965.620999,
+    "min": 960.019103,
+    "max": 990.550914
+   },
+   "samples": [
+    {
+     "wall": 965.783193,
+     "blocked": 965.620999
+    },
+    {
+     "wall": 990.686982,
+     "blocked": 990.550914
+    },
+    {
+     "wall": 965.434551,
+     "blocked": 965.311282
+    },
+    {
+     "wall": 970.650513,
+     "blocked": 970.54989
+    },
+    {
+     "wall": 960.125707,
+     "blocked": 960.019103
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "input": "12.2 MP",
+   "read": {
+    "n": 12,
+    "median": 0.7513575,
+    "min": 0.705181,
+    "max": 0.871325
+   },
+   "decode": {
+    "n": 12,
+    "median": 110.4282575,
+    "min": 109.791899,
+    "max": 115.38308
+   },
+   "scale": {
+    "n": 12,
+    "median": 76.015511,
+    "min": 75.165735,
+    "max": 76.785581
+   },
+   "encode": {
+    "n": 12,
+    "median": 48.830948500000005,
+    "min": 48.467091,
+    "max": 51.252368
+   },
+   "inputBytes": 3025742,
+   "decodedBytes": 48771072,
+   "scaledBytes": 11059200,
+   "encodedBytes": 386878,
+   "samples": [
+    {
+     "read": 0.868281,
+     "decode": 111.293582,
+     "scale": 76.785581,
+     "encode": 49.395628,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.747143,
+     "decode": 110.448977,
+     "scale": 76.446382,
+     "encode": 48.946397,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.73116,
+     "decode": 110.482001,
+     "scale": 76.051469,
+     "encode": 48.860027,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.772376,
+     "decode": 115.38308,
+     "scale": 75.979553,
+     "encode": 48.838503,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.715292,
+     "decode": 110.320365,
+     "scale": 76.294659,
+     "encode": 48.973697,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.761773,
+     "decode": 110.407538,
+     "scale": 75.806808,
+     "encode": 51.252368,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.765352,
+     "decode": 109.833551,
+     "scale": 76.176002,
+     "encode": 48.683242,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.728741,
+     "decode": 114.694677,
+     "scale": 75.77031,
+     "encode": 48.823394,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.755572,
+     "decode": 110.205219,
+     "scale": 76.244812,
+     "encode": 48.74734,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.871325,
+     "decode": 110.551956,
+     "scale": 75.93535,
+     "encode": 48.772417,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.711249,
+     "decode": 109.863932,
+     "scale": 75.165735,
+     "encode": 48.531022,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    },
+    {
+     "read": 0.705181,
+     "decode": 109.791899,
+     "scale": 75.26703,
+     "encode": 48.467091,
+     "inputBytes": 3025742,
+     "decodedBytes": 48771072,
+     "scaledBytes": 11059200,
+     "encodedBytes": 386878
+    }
+   ]
+  },
+  {
+   "input": "3.1 MP",
+   "read": {
+    "n": 12,
+    "median": 0.1261285,
+    "min": 0.120355,
+    "max": 0.136054
+   },
+   "decode": {
+    "n": 12,
+    "median": 23.905383999999998,
+    "min": 23.852737,
+    "max": 29.69553
+   },
+   "scale": {
+    "n": 12,
+    "median": 19.817434,
+    "min": 19.795731,
+    "max": 19.875063
+   },
+   "encode": {
+    "n": 12,
+    "median": 14.224608499999999,
+    "min": 14.178376,
+    "max": 14.283208
+   },
+   "inputBytes": 788321,
+   "decodedBytes": 12582912,
+   "scaledBytes": 3145728,
+   "encodedBytes": 128004,
+   "samples": [
+    {
+     "read": 0.136054,
+     "decode": 23.920061,
+     "scale": 19.875063,
+     "encode": 14.223616,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.133393,
+     "decode": 23.902269,
+     "scale": 19.849428,
+     "encode": 14.240976,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.130051,
+     "decode": 23.899608,
+     "scale": 19.812738,
+     "encode": 14.266053,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.128062,
+     "decode": 23.908499,
+     "scale": 19.826082,
+     "encode": 14.283208,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.129611,
+     "decode": 23.913898,
+     "scale": 19.821337,
+     "encode": 14.225601,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.126203,
+     "decode": 23.88791,
+     "scale": 19.864505,
+     "encode": 14.250011,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.126054,
+     "decode": 23.852737,
+     "scale": 19.813193,
+     "encode": 14.21724,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.122739,
+     "decode": 23.883255,
+     "scale": 19.795731,
+     "encode": 14.19786,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.120355,
+     "decode": 23.930348,
+     "scale": 19.802088,
+     "encode": 14.194753,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.122459,
+     "decode": 23.960339,
+     "scale": 19.813531,
+     "encode": 14.281605,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.120601,
+     "decode": 23.880175,
+     "scale": 19.836853,
+     "encode": 14.178376,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    },
+    {
+     "read": 0.120909,
+     "decode": 29.69553,
+     "scale": 19.804277,
+     "encode": 14.202173,
+     "inputBytes": 788321,
+     "decodedBytes": 12582912,
+     "scaledBytes": 3145728,
+     "encodedBytes": 128004
+    }
+   ]
+  },
+  {
+   "input": "0.8 MP",
+   "read": {
+    "n": 12,
+    "median": 0.047126,
+    "min": 0.043437,
+    "max": 0.056268
+   },
+   "decode": {
+    "n": 12,
+    "median": 6.104293999999999,
+    "min": 6.057327,
+    "max": 6.166051
+   },
+   "scale": {
+    "n": 12,
+    "median": 4.990092,
+    "min": 4.977374,
+    "max": 5.018207
+   },
+   "encode": {
+    "n": 12,
+    "median": 3.7183285,
+    "min": 3.708696,
+    "max": 3.747498
+   },
+   "inputBytes": 201672,
+   "decodedBytes": 3145728,
+   "scaledBytes": 786432,
+   "encodedBytes": 35124,
+   "samples": [
+    {
+     "read": 0.056268,
+     "decode": 6.057327,
+     "scale": 5.002621,
+     "encode": 3.719724,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.052983,
+     "decode": 6.076728,
+     "scale": 4.980759,
+     "encode": 3.723053,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.051284,
+     "decode": 6.140219,
+     "scale": 4.992621,
+     "encode": 3.708696,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.049268,
+     "decode": 6.166051,
+     "scale": 4.983197,
+     "encode": 3.721597,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.049211,
+     "decode": 6.097487,
+     "scale": 5.018207,
+     "encode": 3.716933,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.049169,
+     "decode": 6.111557,
+     "scale": 4.977374,
+     "encode": 3.712683,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.04505,
+     "decode": 6.095094,
+     "scale": 4.987563,
+     "encode": 3.716803,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.045083,
+     "decode": 6.078229,
+     "scale": 4.978627,
+     "encode": 3.71542,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.044396,
+     "decode": 6.150944,
+     "scale": 5.004226,
+     "encode": 3.714571,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.044722,
+     "decode": 6.077571,
+     "scale": 4.979136,
+     "encode": 3.736913,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.043437,
+     "decode": 6.111101,
+     "scale": 5.012457,
+     "encode": 3.734452,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    },
+    {
+     "read": 0.044263,
+     "decode": 6.133189,
+     "scale": 5.005023,
+     "encode": 3.747498,
+     "inputBytes": 201672,
+     "decodedBytes": 3145728,
+     "scaledBytes": 786432,
+     "encodedBytes": 35124
+    }
+   ]
+  }
+ ],
+ "peakMemory": [
+  {
+   "input": "12.2 MP",
+   "mode": "offThread",
+   "addedPeakMiB": {
+    "n": 3,
+    "median": 86.10546875,
+    "min": 86.01171875,
+    "max": 86.19140625
+   },
+   "samples": [
+    {
+     "before": 49.484375,
+     "peak": 135.67578125
+    },
+    {
+     "before": 49.453125,
+     "peak": 135.55859375
+    },
+    {
+     "before": 49.48828125,
+     "peak": 135.5
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "jpegJsOnJsThread",
+   "addedPeakMiB": {
+    "n": 3,
+    "median": 338.6328125,
+    "min": 338.6171875,
+    "max": 338.9140625
+   },
+   "samples": [
+    {
+     "before": 49.49609375,
+     "peak": 388.41015625
+    },
+    {
+     "before": 49.421875,
+     "peak": 388.0546875
+    },
+    {
+     "before": 49.4296875,
+     "peak": 388.046875
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "offThreadSerial",
+   "addedPeakMiB": {
+    "n": 3,
+    "median": 86.28515625,
+    "min": 86.28125,
+    "max": 86.4375
+   },
+   "samples": [
+    {
+     "before": 49.48046875,
+     "peak": 135.91796875
+    },
+    {
+     "before": 49.4375,
+     "peak": 135.71875
+    },
+    {
+     "before": 49.50390625,
+     "peak": 135.7890625
+    }
+   ]
+  },
+  {
+   "input": "12.2 MP",
+   "mode": "offThreadParallel",
+   "addedPeakMiB": {
+    "n": 3,
+    "median": 303.375,
+    "min": 302.46484375,
+    "max": 305.796875
+   },
+   "samples": [
+    {
+     "before": 49.40234375,
+     "peak": 352.77734375
+    },
+    {
+     "before": 49.4921875,
+     "peak": 355.2890625
+    },
+    {
+     "before": 49.4375,
+     "peak": 351.90234375
+    }
+   ]
+  }
+ ]
+}

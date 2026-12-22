@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-22T20:07:50.063Z",
+ "commit": "c324fea",
+ "cpu": "Intel(R) Xeon(R) Processor (family 6, model 207)",
+ "cores": 8,
+ "virtualMachine": true,
+ "ramGiB": 15.6,
+ "os": "Debian GNU/Linux 13 (trixie), Linux 6.12.115+, x64",
+ "node": "v24.24.0",
+ "v8": "13.6.233.17-node.66",
+ "loadAverageAtStart": [
+  7.61,
+  8.73,
+  12.92
+ ],
+ "skiaMilestone": 145,
+ "addonCompiler": "g++ 14.2.0 -O2",
+ "jpegJs": "0.4.4",
+ "loadAverageAtEnd": [
+  5.41,
+  7.91,
+  12.29
+ ]
+}
+[{"name":"12.2 MP","width":4032,"height":3024,"maxWidth":1920,"maxHeight":1920,"fileSize":3025742},{"name":"3.1 MP","width":2048,"height":1536,"maxWidth":1024,"maxHeight":1024,"fileSize":788321},{"name":"0.8 MP","width":1024,"height":768,"maxWidth":512,"maxHeight":512,"fileSize":201672}]
+
+single
+12.2 MP | offThread | wall 267.8 [255.1..295.0] | blocked 0.166 [0.138..0.202] | call 0.039 [0.034..0.052] | settle 0.121 [0.099..0.155]
+12.2 MP | nativeOnJsThread | wall 253.3 [241.7..269.2] | blocked 253.3 [241.7..269.2]
+12.2 MP | jpegJsOnJsThread | wall 1016.8 [974.4..1059.3] | blocked 1016.8 [974.4..1059.3]
+3.1 MP | offThread | wall 69.0 [61.4..79.1] | blocked 0.128 [0.108..1.3] | call 0.037 [0.030..1.2] | settle 0.090 [0.070..0.118]
+3.1 MP | nativeOnJsThread | wall 65.0 [61.2..83.6] | blocked 65.0 [61.2..83.6]
+3.1 MP | jpegJsOnJsThread | wall 296.9 [280.2..329.1] | blocked 296.9 [280.2..329.1]
+0.8 MP | offThread | wall 20.7 [15.6..32.0] | blocked 0.106 [0.062..0.136] | call 0.039 [0.032..0.053] | settle 0.061 [0.030..0.086]
+0.8 MP | nativeOnJsThread | wall 16.0 [15.6..30.1] | blocked 16.0 [15.6..30.1]
+0.8 MP | jpegJsOnJsThread | wall 81.3 [64.1..145.2] | blocked 81.3 [64.1..145.2]
+
+frames
+12.2 MP | idle | missedFrames 0.000 [0.000..0.000] | longestGap 17.3 [17.2..18.2]
+12.2 MP | offThread | missedFrames 0.000 [0.000..0.000] | longestGap 18.0 [17.2..20.1]
+12.2 MP | nativeOnJsThread | missedFrames 14.0 [14.0..16.0] | longestGap 261.7 [255.3..297.4]
+12.2 MP | jpegJsOnJsThread | missedFrames 62.0 [59.0..65.0] | longestGap 1054.1 [1009.6..1100.6]
+
+batches
+12.2 MP | 4 | offThreadSerial | wall 983.1 [959.6..1032.5] | blocked 0.387 [0.367..0.573]
+12.2 MP | 4 | offThreadParallel | wall 258.9 [253.8..276.4] | blocked 0.305 [0.257..0.330]
+12.2 MP | 4 | nativeOnJsThread | wall 965.8 [960.1..990.7] | blocked 965.6 [960.0..990.6]
+
+stages
+12.2 MP | read 0.751 [0.705..0.871] | decode 110.4 [109.8..115.4] | scale 76.0 [75.2..76.8] | encode 48.8 [48.5..51.3] | 3025742 | 48771072 | 11059200 | 386878
+3.1 MP | read 0.126 [0.120..0.136] | decode 23.9 [23.9..29.7] | scale 19.8 [19.8..19.9] | encode 14.2 [14.2..14.3] | 788321 | 12582912 | 3145728 | 128004
+0.8 MP | read 0.047 [0.043..0.056] | decode 6.1 [6.1..6.2] | scale 5.0 [5.0..5.0] | encode 3.7 [3.7..3.7] | 201672 | 3145728 | 786432 | 35124
+
+peakMemory
+12.2 MP | offThread | addedPeakMiB 86.1 [86.0..86.2]
+12.2 MP | jpegJsOnJsThread | addedPeakMiB 338.6 [338.6..338.9]
+12.2 MP | offThreadSerial | addedPeakMiB 86.3 [86.3..86.4]
+12.2 MP | offThreadParallel | addedPeakMiB 303.4 [302.5..305.8]
